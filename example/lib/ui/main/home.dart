@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -218,6 +219,15 @@ class _HomeState extends State<Home> {
     Future(() {
       throw StateError('Async error from the Flutter example app.');
     });
+  }
+
+  /// Errors of an isolate started by the app are not caught automatically, Shake has to listen to it.
+  /// The isolate starts paused so it can not fail before the listener is added.
+  void _onIsolateErrorPress() async {
+    final isolate = await Isolate.spawn(_crashingIsolate, null, paused: true);
+
+    Shake.addIsolateErrorListener(isolate);
+    isolate.resume(isolate.pauseCapability!);
   }
 
   /// Reported manually as a non fatal issue.
@@ -498,6 +508,7 @@ class _HomeState extends State<Home> {
                         Header('Crash reporting'),
                         Button('Widget error (fatal)', _onWidgetErrorPress),
                         Button('Async error (fatal)', _onAsyncErrorPress),
+                        Button('Isolate error (fatal)', _onIsolateErrorPress),
                         Button('Handled error (non fatal)', _onHandledErrorPress),
                         if (throwOnBuild) _CrashingWidget(),
                       ],
@@ -640,6 +651,11 @@ class _HomeState extends State<Home> {
           )),
     );
   }
+}
+
+/// Entry point of the isolate, fails right away.
+void _crashingIsolate(Object? message) {
+  throw StateError('Isolate error from the Flutter example app.');
 }
 
 /// Fails to build, so Flutter reports it through FlutterError.onError.

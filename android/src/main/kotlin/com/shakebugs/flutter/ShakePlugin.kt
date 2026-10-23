@@ -283,6 +283,7 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         val message: String? = call.argument("message")
         val frames: List<Map<String, Any?>>? = call.argument("frames")
         val binaryImages: List<Map<String, Any?>>? = call.argument("binaryImages")
+        val threadName: String? = call.argument("threadName")
         val rawStackTrace: String? = call.argument("rawStackTrace")
         val fatal: Boolean = call.argument("fatal") ?: false
         val clusterId: String? = call.argument("clusterId")
@@ -314,7 +315,7 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         }
 
         Shake.handleExternalCrash(
-            ExternalCrash(type, message, crashFrames, rawStackTrace, fatal, clusterId, false, crashBinaryImages)
+            ExternalCrash(type, message, crashFrames, rawStackTrace, fatal, clusterId, false, crashBinaryImages, threadName)
         )
 
         result.success(null)

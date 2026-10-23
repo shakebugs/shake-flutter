@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:shake_flutter/enums/log_level.dart';
@@ -156,6 +157,46 @@ class Shake {
     await _handleExternalCrash(
       _crashReporter.buildCrash(error, stackTrace, false, clusterId),
     );
+  }
+
+  /// Reports uncaught errors of an isolate you started.
+  ///
+  /// Errors of the main isolate are reported automatically, errors of any other isolate are not.
+  /// Isolates only send their errors as text, so the type of the error in the report is taken
+  /// from it and falls back to IsolateError.
+  ///
+  /// Dart does not kill the app when an isolate fails, so by default the error is reported the
+  /// way an uncaught error of the main isolate is. Pass `fatal: false` to report it as a non
+  /// fatal issue, which never asks the user for a description.
+  ///
+  /// An isolate can end before a listener is added to it. Start it paused to be sure to catch
+  /// its first error, and resume it once the listener is added:
+  ///
+  /// ```dart
+  /// final isolate = await Isolate.spawn(worker, data, paused: true);
+  /// Shake.addIsolateErrorListener(isolate);
+  /// isolate.resume(isolate.pauseCapability!);
+  /// ```
+  ///
+  /// Returns the port receiving the errors, which is what [removeIsolateErrorListener] needs.
+  static RawReceivePort addIsolateErrorListener(
+    Isolate isolate, {
+    bool fatal = true,
+    String? clusterId,
+  }) {
+    final port = RawReceivePort((dynamic message) {
+      _crashReporter.reportIsolateError(message, fatal, clusterId);
+    });
+
+    isolate.addErrorListener(port.sendPort);
+
+    return port;
+  }
+
+  /// Stops reporting errors of an isolate, [port] is what [addIsolateErrorListener] returned.
+  static void removeIsolateErrorListener(Isolate isolate, RawReceivePort port) {
+    isolate.removeErrorListener(port.sendPort);
+    port.close();
   }
 
   /// Checks if activity history events are tracked.

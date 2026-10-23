@@ -289,7 +289,8 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
                                   fatal:[call.arguments[@"fatal"] boolValue]
                               clusterID:[self stringOrNil:call.arguments[@"clusterId"]]
                    processWillTerminate:NO
-                           binaryImages:[binaryImages isKindOfClass:NSArray.class] ? binaryImages : @[]];
+                           binaryImages:[binaryImages isKindOfClass:NSArray.class] ? binaryImages : @[]
+                             threadName:[self stringOrNil:call.arguments[@"threadName"]]];
 
     result(nil);
 }
