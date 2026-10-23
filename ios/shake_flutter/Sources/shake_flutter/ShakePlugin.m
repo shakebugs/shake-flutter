@@ -280,13 +280,16 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
     }
 
     NSArray *frames = call.arguments[@"frames"];
+    NSArray *binaryImages = call.arguments[@"binaryImages"];
 
     [SHKShake handleExternalCrashOfType:type
                                 message:[self stringOrNil:call.arguments[@"message"]]
                                  frames:[frames isKindOfClass:NSArray.class] ? frames : @[]
                           rawStackTrace:[self stringOrNil:call.arguments[@"rawStackTrace"]]
                                   fatal:[call.arguments[@"fatal"] boolValue]
-                              clusterID:[self stringOrNil:call.arguments[@"clusterId"]]];
+                              clusterID:[self stringOrNil:call.arguments[@"clusterId"]]
+                   processWillTerminate:NO
+                           binaryImages:[binaryImages isKindOfClass:NSArray.class] ? binaryImages : @[]];
 
     result(nil);
 }

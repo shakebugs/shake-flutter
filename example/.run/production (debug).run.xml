@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="production" type="FlutterRunConfigurationType" factoryName="Flutter">
+  <configuration default="false" name="production (debug)" type="FlutterRunConfigurationType" factoryName="Flutter">
     <option name="buildFlavor" value="production" />
     <option name="envs">
       <entry key="ANDROID_DEPENDENCY" value="com.shakebugs:shake" />

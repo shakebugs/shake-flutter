@@ -11,30 +11,48 @@ Version of native Shake is hardcoded.
 
 Run project through Run configurations from example directory or use the following commands to run example app:
 
-## Staging:
+### Staging:
+
+First set up environment variables:
 ```
- ANDROID_DEPENDENCY=com.shakebugs:shake-staging
- IOS_SHAKE_COCOAPOD_PACKAGE=Shake-Staging
- IOS_SHAKE_SPM_URL=git@github.com:shakebugs/shake-ios-staging.git
- IOS_SHAKE_SPM_PACKAGE=shake-ios-staging
+export ANDROID_DEPENDENCY=com.shakebugs:shake-staging                                                                                                                                                                                    
+export IOS_SHAKE_COCOAPOD_PACKAGE=Shake-Staging                                                                                                                                                                                          
+export IOS_SHAKE_SPM_PACKAGE=shake-ios-staging                                                                                                                                                                                           
+export IOS_SHAKE_SPM_URL=git@github.com:shakebugs/shake-ios-staging.git
 ```
 
-Then run
+Then run:
 ```
 flutter run -t lib/main.dart --flavor staging
 ```
 
-## Production
+If you want to build app in release mode, then run:
+
 ```
- ANDROID_DEPENDENCY=com.shakebugs:shake
- IOS_SHAKE_COCOAPOD_PACKAGE=Shake
- IOS_SHAKE_SPM_URL=https://github.com/shakebugs/shake-ios.git
- IOS_SHAKE_SPM_PACKAGE=shake-ios
+flutter build apk -t lib/main.dart --flavor staging --release --obfuscate --split-debug-info=build/debug-info
+flutter build ios -t lib/main.dart --flavor staging --release --obfuscate --split-debug-info=build/debug-info
+```
+
+### Production
+
+First set up environment variables:
+```
+export ANDROID_DEPENDENCY=com.shakebugs:shake
+export IOS_SHAKE_COCOAPOD_PACKAGE=Shake
+export IOS_SHAKE_SPM_URL=https://github.com/shakebugs/shake-ios.git
+export IOS_SHAKE_SPM_PACKAGE=shake-ios
 ```
 
 Then run: 
 ```
 flutter run -t lib/main.dart --flavor production
+```
+
+If you want to build app in release mode, then run:
+
+```
+flutter build apk -t lib/main.dart --flavor production --release --obfuscate --split-debug-info=build/debug-info
+flutter build ios -t lib/main.dart --flavor production --release --obfuscate --split-debug-info=build/debug-info
 ```
 
 

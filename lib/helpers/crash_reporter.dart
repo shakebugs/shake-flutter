@@ -32,12 +32,8 @@ class CrashReporter {
     PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
       report(error, stackTrace, true, null);
 
-      /// Returning false here would make Flutter crash the app right after,
-      /// turning on crash reporting must not introduce a new crash that
-      /// would not have happened otherwise. Defaulting to true keeps the
-      /// error reported without actually taking the process down; a host
-      /// app handler that itself asks for that is still respected.
-      return _previousPlatformOnError?.call(error, stackTrace) ?? true;
+      // False keeps the engine's default handling, which only logs; true would hide that log.
+      return _previousPlatformOnError?.call(error, stackTrace) ?? false;
     };
   }
 
@@ -53,11 +49,13 @@ class CrashReporter {
 
   Map<String, dynamic> buildCrash(Object error, StackTrace? stackTrace, bool fatal, String? clusterId) {
     final rawStackTrace = stackTrace?.toString();
+    final parsed = _stackTraceParser.parse(rawStackTrace);
 
     return {
       'type': error.runtimeType.toString(),
       'message': error.toString(),
-      'frames': _stackTraceParser.parse(rawStackTrace),
+      'frames': parsed.frames,
+      'binaryImages': parsed.binaryImages,
       'rawStackTrace': rawStackTrace,
       'fatal': fatal,
       'clusterId': clusterId,

@@ -16,6 +16,7 @@ import com.shakebugs.shake.form.ShakeForm
 import com.shakebugs.shake.internal.domain.models.NetworkRequest
 import com.shakebugs.shake.internal.domain.models.NotificationEvent
 import com.shakebugs.shake.report.ExternalCrash
+import com.shakebugs.shake.report.ExternalCrashBinaryImage
 import com.shakebugs.shake.report.ExternalCrashFrame
 import com.shakebugs.shake.report.ShakeDismissListener
 import com.shakebugs.shake.report.ShakeOpenListener
@@ -281,6 +282,7 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         val type: String? = call.argument("type")
         val message: String? = call.argument("message")
         val frames: List<Map<String, Any?>>? = call.argument("frames")
+        val binaryImages: List<Map<String, Any?>>? = call.argument("binaryImages")
         val rawStackTrace: String? = call.argument("rawStackTrace")
         val fatal: Boolean = call.argument("fatal") ?: false
         val clusterId: String? = call.argument("clusterId")
@@ -295,12 +297,24 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 frame["file"] as? String,
                 frame["line"] as? String,
                 frame["method"] as? String,
-                frame["is_application"] as? Boolean ?: false
+                frame["is_application"] as? Boolean ?: false,
+                frame["object_name"] as? String,
+                (frame["object_addr"] as? Number)?.toLong(),
+                (frame["instruction_addr"] as? Number)?.toLong(),
+                (frame["symbol_addr"] as? Number)?.toLong()
+            )
+        }
+
+        val crashBinaryImages: List<ExternalCrashBinaryImage> = binaryImages.orEmpty().map { image ->
+            ExternalCrashBinaryImage(
+                image["name"] as? String,
+                image["uuid"] as? String,
+                (image["image_addr"] as? Number)?.toLong()
             )
         }
 
         Shake.handleExternalCrash(
-            ExternalCrash(type, message, crashFrames, rawStackTrace, fatal, clusterId)
+            ExternalCrash(type, message, crashFrames, rawStackTrace, fatal, clusterId, false, crashBinaryImages)
         )
 
         result.success(null)
