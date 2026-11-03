@@ -29,8 +29,8 @@ flutter run -t lib/main.dart --flavor staging
 If you want to build app in release mode, then run:
 
 ```
-flutter build apk -t lib/main.dart --flavor staging --release --obfuscate --split-debug-info=build/debug-info
-flutter build ios -t lib/main.dart --flavor staging --release --obfuscate --split-debug-info=build/debug-info
+flutter build apk -t lib/main.dart --flavor staging --release --obfuscate --split-debug-info=build/symbols
+flutter build ios -t lib/main.dart --flavor staging --release --obfuscate --split-debug-info=build/symbols
 ```
 
 ### Production
@@ -51,13 +51,52 @@ flutter run -t lib/main.dart --flavor production
 If you want to build app in release mode, then run:
 
 ```
-flutter build apk -t lib/main.dart --flavor production --release --obfuscate --split-debug-info=build/debug-info
-flutter build ios -t lib/main.dart --flavor production --release --obfuscate --split-debug-info=build/debug-info
+flutter build apk -t lib/main.dart --flavor production --release --obfuscate --split-debug-info=build/symbols
+flutter build ios -t lib/main.dart --flavor production --release --obfuscate --split-debug-info=build/symbols
 ```
 
 
 Note: The project is currently configured to use Cocoapods for iOS dependencies. In the future this will be removed from Flutter so will need to be removed from example also.
 It is still available in the project for testing purposes.
+
+## Crash reporting
+
+To get readable Dart stack traces from release builds, upload the debug files of the build to Shake
+after building. Build with `--obfuscate --split-debug-info=build/symbols` and run `upload_symbols`.
+The version is read from `version:` in `pubspec.yaml` (`17.0.0+1`).
+
+Use the api key of the Flutter app for that platform. Android and iOS have different keys.
+Skip the upload if crash reporting is disabled in the app.
+
+### Staging
+
+Android:
+```
+SHAKE_API_KEY=<flutter-android-staging-key> dart run shake_flutter:upload_symbols --os android --app-id com.shakebugs.flutter.example.rc
+```
+
+iOS:
+```
+SHAKE_API_KEY=<flutter-ios-staging-key> dart run shake_flutter:upload_symbols --os ios --app-id com.shakebugs.flutter.sample.rc
+```
+
+### Production
+
+Android:
+```
+SHAKE_API_KEY=<flutter-android-production-key> dart run shake_flutter:upload_symbols --os android --app-id com.shakebugs.flutter.example
+```
+
+iOS:
+```
+SHAKE_API_KEY=<flutter-ios-production-key> dart run shake_flutter:upload_symbols --os ios --app-id com.shakebugs.flutter.sample
+```
+
+By default the command finds the Dart symbols in `build/symbols`, the only mapping file in
+`build/app/outputs/mapping` and the only archive in `build/ios/archive`. If it finds more than one,
+pass `--mapping <file>` or `--dsym <folder with .dSYM bundles>`. For `flutter build ios` the dSYMs are in
+`build/ios/Release-<flavor>-iphoneos`. Run `dart run shake_flutter:upload_symbols --help` for all options.
+
 
 ## Push notifications
 
