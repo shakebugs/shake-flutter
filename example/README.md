@@ -61,42 +61,44 @@ It is still available in the project for testing purposes.
 
 ## Crash reporting
 
-To get readable Dart stack traces from release builds, upload the debug files of the build to Shake
-after building. Build with `--obfuscate --split-debug-info=build/symbols` and run `upload_symbols`.
-The version is read from `version:` in `pubspec.yaml` (`17.0.0+1`).
+To get readable Dart stack traces from release builds, upload the debug files of the build to Shake.
+Build with `--obfuscate --split-debug-info=build/symbols`. Use the api key of the Flutter app for that platform.
+Android and iOS have different keys. Without a key nothing is uploaded.
 
-Use the api key of the Flutter app for that platform. Android and iOS have different keys.
-Skip the upload if crash reporting is disabled in the app.
+### Upload during the build (recommended)
 
-### Staging
+The build uploads the files itself, with the application id and the version of that build. The Android app of this example applies
+`android/upload-debug-files.gradle` of the plugin at the end of `android/app/build.gradle`, so every release variant
+(`stagingRelease`, ...) uploads after `assemble<Variant>` / `bundle<Variant>` when `SHAKE_API_KEY_ANDROID` is set. For iOS add a last Run Script
+build phase to the Runner target that runs `/bin/sh "$SRCROOT/.symlinks/plugins/shake_flutter/ios/upload-debug-files.sh"`, with the Input File
+`$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)`. It uploads after archive builds
+(`flutter build ipa`) when `SHAKE_API_KEY_IOS` is set. A failed upload only prints a message, `SHAKE_FAIL_BUILD_ON_ERROR=1` fails
+the build. `SHAKE_SYMBOLS_DIR` is the `--split-debug-info` folder (default `build/symbols`) and `SHAKE_ENDPOINT_URL` points the upload
+to another backend. The scripts explain their options at the top.
 
-Android:
-```
-SHAKE_API_KEY=<flutter-android-staging-key> dart run shake_flutter:upload_symbols --os android --app-id com.shakebugs.flutter.example.rc
-```
+### Upload with the command
 
-iOS:
-```
-SHAKE_API_KEY=<flutter-ios-staging-key> dart run shake_flutter:upload_symbols --os ios --app-id com.shakebugs.flutter.sample.rc
-```
+The command is for uploading files by hand, for example to repeat a failed upload. It uploads the files you give it and
+looks for nothing: pass the app id, the version of that build and the files. Run it from this directory.
 
-### Production
-
-Android:
+Staging, Android (`--version-name` and `--version-code` are the version of the build, leave out `--mapping` if R8 is off):
 ```
-SHAKE_API_KEY=<flutter-android-production-key> dart run shake_flutter:upload_symbols --os android --app-id com.shakebugs.flutter.example
-```
-
-iOS:
-```
-SHAKE_API_KEY=<flutter-ios-production-key> dart run shake_flutter:upload_symbols --os ios --app-id com.shakebugs.flutter.sample
+SHAKE_API_KEY=<flutter-android-staging-key> dart run shake_flutter:upload_symbols --os android --app-id com.shakebugs.flutter.example.rc \
+  --version-name 18.0.0 --version-code 1 \
+  --symbols-dir build/symbols \
+  --mapping build/app/outputs/mapping/stagingRelease/mapping.txt
 ```
 
-By default the command finds the Dart symbols in `build/symbols`, the only mapping file in
-`build/app/outputs/mapping` and the only archive in `build/ios/archive`. If it finds more than one,
-pass `--mapping <file>` or `--dsym <folder with .dSYM bundles>`. For `flutter build ios` the dSYMs are in
-`build/ios/Release-<flavor>-iphoneos`. Run `dart run shake_flutter:upload_symbols --help` for all options.
+Staging, iOS (`--dsym` is one `.dSYM` or a folder of them, for example the dSYM of the app in the archive):
+```
+SHAKE_API_KEY=<flutter-ios-staging-key> dart run shake_flutter:upload_symbols --os ios --app-id com.shakebugs.flutter.sample.rc \
+  --version-name 18.0.0 --version-code 1 \
+  --symbols-dir build/symbols \
+  --dsym build/ios/archive/<archive>.xcarchive/dSYMs/<app>.app.dSYM
+```
 
+Production: the same with the app ids `com.shakebugs.flutter.example` (Android) and `com.shakebugs.flutter.sample` (iOS), the production api keys
+and the production build paths. Run `dart run shake_flutter:upload_symbols --help` for all options.
 
 ## Push notifications
 
