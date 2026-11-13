@@ -1,5 +1,7 @@
 #!/bin/sh
-# Uploads the dSYM of the app and its Dart symbols (if you build with --split-debug-info=build/symbols) to Shake.
+# Uploads the dSYM of the app and its Dart symbols (if you build with --split-debug-info=build/symbols) to Shake, after
+# every build that creates them. The Dart symbols are only uploaded for builds that are not Debug, a debug build does
+# not use them.
 #
 # Add a Run Script build phase to your Runner target, as the last phase, with this script:
 #
@@ -9,28 +11,48 @@
 #
 #   $(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)
 #
-# Does nothing for builds that are not archives (`flutter build ipa` or Product > Archive), or without the api key of
-# your iOS app in SHAKE_API_KEY_IOS (or SHAKE_API_KEY). A failed upload only prints a message, set
-# SHAKE_FAIL_BUILD_ON_ERROR=1 to fail the build instead. Other environment variables: SHAKE_APP_ID_IOS (default: the
-# bundle identifier of the target), SHAKE_SYMBOLS_DIR (default: build/symbols), SHAKE_ENDPOINT_URL.
+# Does nothing without the api key of your iOS app in SHAKE_API_KEY_IOS (or SHAKE_API_KEY). Builds that are not
+# archives (`flutter build ipa` or Product > Archive) say nothing when there is nothing to upload. A failed upload
+# only prints a message, set SHAKE_FAIL_BUILD_ON_ERROR=1 to fail the build instead. Other environment variables:
+# SHAKE_APP_ID_IOS (default: the bundle identifier of the target), SHAKE_SYMBOLS_DIR (default: build/symbols),
+# SHAKE_ENDPOINT_URL.
 #
 # The script gives the dSYM, the Dart symbols, the bundle identifier and the version of the build to
 # `dart run shake_flutter:upload_symbols`, the same command that you can run by hand.
 
-if [ "$ACTION" != "install" ]; then
-  exit 0
-fi
+# Builds that are not archives (a run from Xcode) say nothing when there is nothing to upload.
+log() {
+  if [ "$ACTION" = "install" ]; then
+    echo "$@"
+  fi
+}
 
 APP_ID="${SHAKE_APP_ID_IOS:-$PRODUCT_BUNDLE_IDENTIFIER}"
 API_KEY="${SHAKE_API_KEY_IOS:-$SHAKE_API_KEY}"
 if [ -z "$API_KEY" ]; then
-  echo "SHAKE_SCRIPT: SHAKE_API_KEY_IOS is not set, debug files are not uploaded."
+  log "SHAKE_SCRIPT: SHAKE_API_KEY_IOS is not set, debug files are not uploaded."
   exit 0
 fi
 
+cd "${FLUTTER_APPLICATION_PATH:-$SRCROOT/..}" || exit 0
+
 DSYM="$DWARF_DSYM_FOLDER_PATH/$DWARF_DSYM_FILE_NAME"
 if [ ! -d "$DSYM" ]; then
-  echo "SHAKE_SCRIPT: dSYM ($DSYM) not found, debug files are not uploaded."
+  DSYM=""
+fi
+
+# The Dart symbols of a build with --split-debug-info, if there are any. A debug build has none, and the folder can hold
+# the ones of an earlier release build.
+SYMBOLS_DIR="${SHAKE_SYMBOLS_DIR:-$PWD/build/symbols}"
+case "$CONFIGURATION" in
+  Debug*) SYMBOLS_DIR="" ;;
+esac
+if [ -n "$SYMBOLS_DIR" ] && [ ! -d "$SYMBOLS_DIR" ]; then
+  SYMBOLS_DIR=""
+fi
+
+if [ -z "$DSYM" ] && [ -z "$SYMBOLS_DIR" ]; then
+  log "SHAKE_SCRIPT: no dSYM or Dart symbols found, debug files are not uploaded."
   exit 0
 fi
 
@@ -44,12 +66,11 @@ if [ -x "$FLUTTER_ROOT/bin/dart" ]; then
   DART="$FLUTTER_ROOT/bin/dart"
 fi
 
-cd "${FLUTTER_APPLICATION_PATH:-$SRCROOT/..}" || exit 0
-
-set -- run shake_flutter:upload_symbols --os ios --app-id "$APP_ID" --dsym "$DSYM" --version-name "$VERSION_NAME" --version-code "$VERSION_CODE"
-# The Dart symbols of a build with --split-debug-info, if there are any.
-SYMBOLS_DIR="${SHAKE_SYMBOLS_DIR:-$PWD/build/symbols}"
-if [ -d "$SYMBOLS_DIR" ]; then
+set -- run shake_flutter:upload_symbols --os ios --app-id "$APP_ID" --version-name "$VERSION_NAME" --version-code "$VERSION_CODE"
+if [ -n "$DSYM" ]; then
+  set -- "$@" --dsym "$DSYM"
+fi
+if [ -n "$SYMBOLS_DIR" ]; then
   set -- "$@" --symbols-dir "$SYMBOLS_DIR"
 fi
 if [ -n "$SHAKE_ENDPOINT_URL" ]; then
@@ -62,5 +83,7 @@ if [ "$STATUS" -ne 0 ]; then
   case "$SHAKE_FAIL_BUILD_ON_ERROR" in
     1|true) exit "$STATUS" ;;
   esac
+  exit 0
 fi
+
 exit 0

@@ -68,11 +68,13 @@ Android and iOS have different keys. Without a key nothing is uploaded.
 ### Upload during the build (recommended)
 
 The build uploads the files itself, with the application id and the version of that build. The Android app of this example applies
-`android/upload-debug-files.gradle` of the plugin at the end of `android/app/build.gradle`, so every release variant
-(`stagingRelease`, ...) uploads after `assemble<Variant>` / `bundle<Variant>` when `SHAKE_API_KEY_ANDROID` is set. For iOS add a last Run Script
+`android/upload-debug-files.gradle` of the plugin at the end of `android/app/build.gradle`, so every variant
+(`stagingRelease`, ...) uploads the files its build creates after `assemble<Variant>` / `package<Variant>` / `bundle<Variant>` when `SHAKE_API_KEY_ANDROID` is set.
+A debug variant has no Dart symbols, so it uploads only an R8 mapping, if R8 runs for it. For iOS add a last Run Script
 build phase to the Runner target that runs `/bin/sh "$SRCROOT/.symlinks/plugins/shake_flutter/ios/upload-debug-files.sh"`, with the Input File
-`$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)`. It uploads after archive builds
-(`flutter build ipa`) when `SHAKE_API_KEY_IOS` is set. A failed upload only prints a message, `SHAKE_FAIL_BUILD_ON_ERROR=1` fails
+`$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)/Contents/Resources/DWARF/$(EXECUTABLE_NAME)`. It uploads after every build that creates
+the files (an archive with `flutter build ipa`, or a run from Xcode) when `SHAKE_API_KEY_IOS` is set. A Debug configuration uploads only the dSYM, and only if
+the build writes one. A failed upload only prints a message, `SHAKE_FAIL_BUILD_ON_ERROR=1` fails
 the build. `SHAKE_SYMBOLS_DIR` is the `--split-debug-info` folder (default `build/symbols`) and `SHAKE_ENDPOINT_URL` points the upload
 to another backend. The scripts explain their options at the top.
 
