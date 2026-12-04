@@ -14,7 +14,25 @@ import FirebaseCore
         FirebaseApp.configure()
 
         GeneratedPluginRegistrant.register(with: self)
+        registerAnrTestChannel()
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    /// Test hook of the example app: blocks the main thread from native code, so the app hang
+    /// detection of the iOS SDK can be tried with a freeze outside the Dart code.
+    private func registerAnrTestChannel() {
+        guard let registrar = self.registrar(forPlugin: "ShakeExampleAnr") else { return }
+        let channel = FlutterMethodChannel(name: "shake_example/anr", binaryMessenger: registrar.messenger())
+        channel.setMethodCallHandler { call, result in
+            guard call.method == "blockMainThread" else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            let arguments = call.arguments as? [String: Any]
+            let seconds = arguments?["seconds"] as? Int ?? 8
+            Thread.sleep(forTimeInterval: TimeInterval(seconds))
+            result(nil)
+        }
     }
 
     override func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

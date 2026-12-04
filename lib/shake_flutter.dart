@@ -145,6 +145,53 @@ class Shake {
     return await _channel.invokeMethod('isAskForCrashDescription');
   }
 
+  /// Sets if app freezes are reported: ANRs on Android and app hangs on iOS.
+  ///
+  /// A freeze is the app's main thread not responding for longer than the threshold, see
+  /// [setAnrThresholdMs]. It is enabled by default and independent from crash reporting.
+  static Future<void> setAnrDetectionEnabled(bool enabled) async {
+    await _channel.invokeMethod('setAnrDetectionEnabled', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if app freezes are reported.
+  static Future<bool?> isAnrDetectionEnabled() async {
+    return await _channel.invokeMethod('isAnrDetectionEnabled');
+  }
+
+  /// Sets how long the app's main thread must not respond, in milliseconds, to be reported as a
+  /// freeze. The default is 5000, the smallest value is 1000.
+  static Future<void> setAnrThresholdMs(int thresholdMs) async {
+    await _channel.invokeMethod('setAnrThresholdMs', {
+      'thresholdMs': thresholdMs,
+    });
+  }
+
+  /// Returns how long the app's main thread must not respond, in milliseconds, to be reported
+  /// as a freeze.
+  static Future<int?> getAnrThresholdMs() async {
+    return await _channel.invokeMethod('getAnrThresholdMs');
+  }
+
+  /// Sets if app freezes are reported also while a native debugger is attached.
+  ///
+  /// Disabled by default, because a breakpoint pauses the main thread and looks exactly like a
+  /// freeze. Enable it to test freeze reports while debugging, for example a debug build on a
+  /// physical iPhone, which always runs with a debugger attached. Expect a report for every
+  /// pause longer than the threshold. Crash detection stays off on iOS while a debugger is
+  /// attached.
+  static Future<void> setAnrDetectionWithDebuggerEnabled(bool enabled) async {
+    await _channel.invokeMethod('setAnrDetectionWithDebuggerEnabled', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if app freezes are reported also while a native debugger is attached.
+  static Future<bool?> isAnrDetectionWithDebuggerEnabled() async {
+    return await _channel.invokeMethod('isAnrDetectionWithDebuggerEnabled');
+  }
+
   /// Reports a caught error to the crash reporter as a non fatal issue.
   ///
   /// Uncaught Dart errors are reported automatically as fatal ones.

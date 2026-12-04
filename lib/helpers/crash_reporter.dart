@@ -7,7 +7,8 @@ typedef Future<void> CrashSender(Map<String, dynamic> crash);
 
 /// Captures Dart errors and hands them to the native crash reporters.
 class CrashReporter {
-  /// Dart runs on its own thread, not on the main thread of the app.
+  /// The thread of the report. Dart errors are reported on a thread of their own, named after
+  /// the runtime, also since Flutter 3.29, where Dart runs on the app's main thread on Android and iOS.
   static const String _threadName = 'Dart';
 
   /// "FormatException: ..." or "HttpException: ...", how a Dart exception describes itself.
