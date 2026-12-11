@@ -37,6 +37,9 @@ androidComponents {
         def variantAppId = variant.applicationId
         def variantOutput = variant.outputs.isEmpty() ? null : variant.outputs.first()
         def isDebugType = variant.buildType?.startsWith('debug')
+        // Only a variant that runs R8 writes a mapping file. Without this check an old mapping.txt, left in the build
+        // directory from a time R8 was on, would be uploaded with every build under the current version.
+        def runsR8 = variant.minifyEnabled
 
         def upload = tasks.register("shakeUploadDebugFiles${taskSuffix}", Exec) {
             group = 'shake'
@@ -49,7 +52,8 @@ androidComponents {
                 def symbolsDir = new File(System.getenv('SHAKE_SYMBOLS_DIR') ?: new File(shakeProjectRoot, 'build/symbols').path)
                 def hasSymbols = !isDebugType && symbolsDir.isDirectory()
                 def mapping = new File(project.layout.buildDirectory.get().asFile, "outputs/mapping/${variantName}/mapping.txt")
-                if (!hasSymbols && !mapping.exists()) {
+                def hasMapping = runsR8 && mapping.exists()
+                if (!hasSymbols && !hasMapping) {
                     def message = "SHAKE_SCRIPT: no Dart symbols (${symbolsDir}) or mapping file found for ${variantName}, debug files are not uploaded."
                     if (isDebugType) logger.info(message) else logger.warn(message)
                     throw new StopExecutionException()
@@ -77,7 +81,7 @@ androidComponents {
                             '--app-id', appId,
                             '--version-name', versionName.toString(), '--version-code', versionCode.toString()]
                 if (hasSymbols) args += ['--symbols-dir', symbolsDir.absolutePath]
-                if (mapping.exists()) args += ['--mapping', mapping.absolutePath]
+                if (hasMapping) args += ['--mapping', mapping.absolutePath]
                 if (System.getenv('SHAKE_ENDPOINT_URL')) args += ['--endpoint-url', System.getenv('SHAKE_ENDPOINT_URL')]
                 environment('SHAKE_API_KEY', apiKey)
                 commandLine([shakeDart] + args)
