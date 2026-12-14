@@ -28,7 +28,7 @@ class OptionsSection extends StatelessWidget {
               controller.setScreenRecording),
           Toggle('Sensitive data redaction', controller.sensitiveDataEnabled,
               controller.setSensitiveData),
-          Toggle('Screenshot included', controller.screenshotIncluded,
+          Toggle('Feedback screenshot included', controller.screenshotIncluded,
               controller.setScreenshotIncluded),
         ],
       ),

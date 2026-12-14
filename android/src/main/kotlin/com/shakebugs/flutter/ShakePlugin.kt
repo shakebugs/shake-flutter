@@ -88,6 +88,10 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "isCrashReportingEnabled" -> isCrashReportingEnabled(call, result)
             "setAskForCrashDescription" -> setAskForCrashDescription(call, result)
             "isAskForCrashDescription" -> isAskForCrashDescription(call, result)
+            "setCrashScreenshotIncluded" -> setCrashScreenshotIncluded(call, result)
+            "isCrashScreenshotIncluded" -> isCrashScreenshotIncluded(call, result)
+            "setCrashVideoIncluded" -> setCrashVideoIncluded(call, result)
+            "isCrashVideoIncluded" -> isCrashVideoIncluded(call, result)
             "setAnrDetectionEnabled" -> setAnrDetectionEnabled(call, result)
             "isAnrDetectionEnabled" -> isAnrDetectionEnabled(call, result)
             "setAnrThresholdMs" -> setAnrThresholdMs(call, result)
@@ -105,8 +109,8 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "isInvokeShakeOnScreenshot" -> isInvokeShakeOnScreenshot(call, result)
             "getDefaultScreen" -> getDefaultScreen(call, result)
             "setDefaultScreen" -> setDefaultScreen(call, result)
-            "setScreenshotIncluded" -> setScreenshotIncluded(call, result)
-            "isScreenshotIncluded" -> isScreenshotIncluded(call, result)
+            "setFeedbackScreenshotIncluded" -> setFeedbackScreenshotIncluded(call, result)
+            "isFeedbackScreenshotIncluded" -> isFeedbackScreenshotIncluded(call, result)
             "getShowIntroMessage" -> getShowIntroMessage(call, result)
             "setShowIntroMessage" -> setShowIntroMessage(call, result)
             "isAutoVideoRecording" -> isAutoVideoRecording(call, result)
@@ -324,6 +328,32 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         result.success(enabled)
     }
 
+    private fun setCrashScreenshotIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setCrashScreenshotIncluded(it) }
+
+        result.success(null)
+    }
+
+    private fun isCrashScreenshotIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isCrashScreenshotIncluded()
+
+        result.success(enabled)
+    }
+
+    private fun setCrashVideoIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setCrashVideoIncluded(it) }
+
+        result.success(null)
+    }
+
+    private fun isCrashVideoIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isCrashVideoIncluded()
+
+        result.success(enabled)
+    }
+
     private fun handleExternalCrash(call: MethodCall, result: Result) {
         val type: String? = call.argument("type")
         val message: String? = call.argument("message")
@@ -433,15 +463,15 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         result.success(enabled)
     }
 
-    private fun isScreenshotIncluded(call: MethodCall, result: Result) {
-        val enabled: Boolean = Shake.getReportConfiguration().isScreenshotIncluded
+    private fun isFeedbackScreenshotIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.getReportConfiguration().isFeedbackScreenshotIncluded
 
         result.success(enabled)
     }
 
-    private fun setScreenshotIncluded(call: MethodCall, result: Result) {
+    private fun setFeedbackScreenshotIncluded(call: MethodCall, result: Result) {
         val enabled: Boolean? = call.argument("enabled")
-        enabled?.let { Shake.getReportConfiguration().isScreenshotIncluded = it }
+        enabled?.let { Shake.getReportConfiguration().isFeedbackScreenshotIncluded = it }
 
         result.success(null)
     }

@@ -8,6 +8,8 @@ import 'package:shake_flutter/shake_flutter.dart';
 class CrashReportingController extends ChangeNotifier {
   bool crashReportingEnabled = false;
   bool askForCrashDescription = false;
+  bool crashScreenshotIncluded = false;
+  bool crashVideoIncluded = false;
   bool anrDetectionEnabled = false;
 
   /// Reports freezes also while a native debugger is attached, for example in a debug build on a
@@ -27,6 +29,8 @@ class CrashReportingController extends ChangeNotifier {
   Future<void> load() async {
     crashReportingEnabled = await Shake.isCrashReportingEnabled() ?? false;
     askForCrashDescription = await Shake.isAskForCrashDescription() ?? false;
+    crashScreenshotIncluded = await Shake.isCrashScreenshotIncluded() ?? false;
+    crashVideoIncluded = await Shake.isCrashVideoIncluded() ?? false;
     anrDetectionEnabled = await Shake.isAnrDetectionEnabled() ?? false;
     anrDetectionWithDebuggerEnabled = await Shake.isAnrDetectionWithDebuggerEnabled() ?? false;
     shortAnrThreshold = (await Shake.getAnrThresholdMs() ?? 5000) < 5000;
@@ -44,6 +48,18 @@ class CrashReportingController extends ChangeNotifier {
     askForCrashDescription = enabled;
     notifyListeners();
     Shake.setAskForCrashDescription(enabled);
+  }
+
+  void setCrashScreenshotIncluded(bool enabled) {
+    crashScreenshotIncluded = enabled;
+    notifyListeners();
+    Shake.setCrashScreenshotIncluded(enabled);
+  }
+
+  void setCrashVideoIncluded(bool enabled) {
+    crashVideoIncluded = enabled;
+    notifyListeners();
+    Shake.setCrashVideoIncluded(enabled);
   }
 
   void setAnrDetectionEnabled(bool enabled) {

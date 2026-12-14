@@ -145,6 +145,37 @@ class Shake {
     return await _channel.invokeMethod('isAskForCrashDescription');
   }
 
+  /// Sets if screenshot is included in fatal and non-fatal crash reports, Dart errors included.
+  ///
+  /// ANR reports never include a screenshot. Has no effect on feedback, see
+  /// [setFeedbackScreenshotIncluded]. It is enabled by default.
+  static Future<void> setCrashScreenshotIncluded(bool enabled) async {
+    await _channel.invokeMethod('setCrashScreenshotIncluded', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if screenshot is included in crash reports.
+  static Future<bool?> isCrashScreenshotIncluded() async {
+    return await _channel.invokeMethod('isCrashScreenshotIncluded');
+  }
+
+  /// Sets if the auto screen recording is included in fatal and non-fatal crash reports,
+  /// Dart errors included.
+  ///
+  /// Only has an effect while auto video recording is enabled, see [setAutoVideoRecording].
+  /// ANR reports never include a video. It is enabled by default.
+  static Future<void> setCrashVideoIncluded(bool enabled) async {
+    await _channel.invokeMethod('setCrashVideoIncluded', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if the auto screen recording is included in crash reports.
+  static Future<bool?> isCrashVideoIncluded() async {
+    return await _channel.invokeMethod('isCrashVideoIncluded');
+  }
+
   /// Sets if app freezes are reported: ANRs on Android and app hangs on iOS.
   ///
   /// A freeze is the app's main thread not responding for longer than the threshold, see
@@ -316,14 +347,25 @@ class Shake {
     return await _channel.invokeMethod('isInvokeShakeOnScreenshot');
   }
 
-  /// Checks if screenshot is included in report
-  static Future<bool?> isScreenshotIncluded() async {
-    return await _channel.invokeMethod('isScreenshotIncluded');
+  /// Checks if screenshot is included in feedback.
+  @Deprecated('Use isFeedbackScreenshotIncluded, which this calls.')
+  static Future<bool?> isScreenshotIncluded() => isFeedbackScreenshotIncluded();
+
+  /// Sets screenshot included in feedback.
+  @Deprecated('Use setFeedbackScreenshotIncluded, which this calls.')
+  static Future<void> setScreenshotIncluded(bool enabled) =>
+      setFeedbackScreenshotIncluded(enabled);
+
+  /// Checks if screenshot is included in feedback.
+  static Future<bool?> isFeedbackScreenshotIncluded() async {
+    return await _channel.invokeMethod('isFeedbackScreenshotIncluded');
   }
 
-  ///Sets screenshot included in report
-  static Future<void> setScreenshotIncluded(bool enabled) async {
-    await _channel.invokeMethod('setScreenshotIncluded', {
+  /// Sets screenshot included in feedback.
+  ///
+  /// Has no effect on crash reports, see [setCrashScreenshotIncluded].
+  static Future<void> setFeedbackScreenshotIncluded(bool enabled) async {
+    await _channel.invokeMethod('setFeedbackScreenshotIncluded', {
       'enabled': enabled,
     });
   }

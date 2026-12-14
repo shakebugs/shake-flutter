@@ -57,6 +57,14 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
         [self setAskForCrashDescription:call result:result];
     } else if([@"isAskForCrashDescription" isEqualToString:call.method]) {
         [self isAskForCrashDescription:call result:result];
+    } else if([@"setCrashScreenshotIncluded" isEqualToString:call.method]) {
+        [self setCrashScreenshotIncluded:call result:result];
+    } else if([@"isCrashScreenshotIncluded" isEqualToString:call.method]) {
+        [self isCrashScreenshotIncluded:call result:result];
+    } else if([@"setCrashVideoIncluded" isEqualToString:call.method]) {
+        [self setCrashVideoIncluded:call result:result];
+    } else if([@"isCrashVideoIncluded" isEqualToString:call.method]) {
+        [self isCrashVideoIncluded:call result:result];
     } else if([@"setAnrDetectionEnabled" isEqualToString:call.method]) {
         [self setAnrDetectionEnabled:call result:result];
     } else if([@"isAnrDetectionEnabled" isEqualToString:call.method]) {
@@ -91,10 +99,10 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
         [self getDefaultScreen:call result:result];
     } else if([@"setDefaultScreen" isEqualToString:call.method]) {
         [self setDefaultScreen:call result:result];
-    } else if([@"setScreenshotIncluded" isEqualToString:call.method]){
-        [self setScreenshotIncluded:call result:result];
-    } else if([@"isScreenshotIncluded" isEqualToString:call.method]){
-        [self isScreenshotIncluded:call result:result];
+    } else if([@"setFeedbackScreenshotIncluded" isEqualToString:call.method]){
+        [self setFeedbackScreenshotIncluded:call result:result];
+    } else if([@"isFeedbackScreenshotIncluded" isEqualToString:call.method]){
+        [self isFeedbackScreenshotIncluded:call result:result];
     } else if ([@"setShakeReportData" isEqualToString:call.method]) {
         [self setShakeReportData:call result:result];
     } else if ([@"silentReport" isEqualToString:call.method]) {
@@ -284,6 +292,30 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
     result(isAskForCrashDescriptionObj);
 }
 
+- (void)setCrashScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult)result {
+    SHKShake.configuration.isCrashScreenshotIncluded = [call.arguments[@"enabled"] boolValue];
+
+    result(nil);
+}
+
+- (void)isCrashScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL isIncluded = SHKShake.configuration.isCrashScreenshotIncluded;
+
+    result([NSNumber numberWithBool:isIncluded]);
+}
+
+- (void)setCrashVideoIncluded:(FlutterMethodCall*) call result:(FlutterResult)result {
+    SHKShake.configuration.isCrashVideoIncluded = [call.arguments[@"enabled"] boolValue];
+
+    result(nil);
+}
+
+- (void)isCrashVideoIncluded:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL isIncluded = SHKShake.configuration.isCrashVideoIncluded;
+
+    result([NSNumber numberWithBool:isIncluded]);
+}
+
 - (void)setAnrDetectionEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
     BOOL anrDetectionEnabled = [call.arguments[@"enabled"] boolValue];
     SHKShake.configuration.isAnrDetectionEnabled = anrDetectionEnabled;
@@ -427,16 +459,14 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
     result(nil);
 }
 
--(void)isScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
-    BOOL isScreenshotIncluded = SHKShake.configuration.isScreenshotIncluded;
-    NSNumber *isScreenshotIncludedObj = [NSNumber numberWithBool:isScreenshotIncluded];
+- (void)isFeedbackScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
+    BOOL isIncluded = SHKShake.configuration.isFeedbackScreenshotIncluded;
 
-    result(isScreenshotIncludedObj);
+    result([NSNumber numberWithBool:isIncluded]);
 }
 
-- (void)setScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
-    BOOL screenshotIncluded = [call.arguments[@"enabled"] boolValue];
-    SHKShake.configuration.isScreenshotIncluded = screenshotIncluded;
+- (void)setFeedbackScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
+    SHKShake.configuration.isFeedbackScreenshotIncluded = [call.arguments[@"enabled"] boolValue];
 
     result(nil);
 }

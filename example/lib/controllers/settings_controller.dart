@@ -26,7 +26,7 @@ class SettingsController extends ChangeNotifier {
     screenRecordingEnabled = await Shake.isAutoVideoRecording() ?? false;
     sensitiveDataEnabled = await Shake.isSensitiveDataRedactionEnabled() ?? false;
     shakingThreshold = await Shake.getShakingThreshold() ?? shakingThreshold;
-    screenshotIncluded = await Shake.isScreenshotIncluded() ?? false;
+    screenshotIncluded = await Shake.isFeedbackScreenshotIncluded() ?? false;
 
     notifyListeners();
   }
@@ -88,7 +88,7 @@ class SettingsController extends ChangeNotifier {
   void setScreenshotIncluded(bool enabled) {
     screenshotIncluded = enabled;
     notifyListeners();
-    Shake.setScreenshotIncluded(enabled);
+    Shake.setFeedbackScreenshotIncluded(enabled);
   }
 
   void setShakingThreshold(int threshold) {
