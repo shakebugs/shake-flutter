@@ -12,7 +12,7 @@ let shakeDependency: Package.Dependency = url.contains("staging")
 let package = Package(
     name: "shake_flutter",
     platforms: [
-        .iOS("12.0")
+        .iOS("15.0")
     ],
     products: [
         .library(name: "shake-flutter", targets: ["shake_flutter"])
