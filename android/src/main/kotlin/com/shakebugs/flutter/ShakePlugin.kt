@@ -330,26 +330,26 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
 
     private fun setCrashScreenshotIncluded(call: MethodCall, result: Result) {
         val enabled: Boolean? = call.argument("enabled")
-        enabled?.let { Shake.setCrashScreenshotIncluded(it) }
+        enabled?.let { Shake.getReportConfiguration().isCrashScreenshotIncluded = it }
 
         result.success(null)
     }
 
     private fun isCrashScreenshotIncluded(call: MethodCall, result: Result) {
-        val enabled: Boolean = Shake.isCrashScreenshotIncluded()
+        val enabled: Boolean = Shake.getReportConfiguration().isCrashScreenshotIncluded
 
         result.success(enabled)
     }
 
     private fun setCrashVideoIncluded(call: MethodCall, result: Result) {
         val enabled: Boolean? = call.argument("enabled")
-        enabled?.let { Shake.setCrashVideoIncluded(it) }
+        enabled?.let { Shake.getReportConfiguration().isCrashVideoIncluded = it }
 
         result.success(null)
     }
 
     private fun isCrashVideoIncluded(call: MethodCall, result: Result) {
-        val enabled: Boolean = Shake.isCrashVideoIncluded()
+        val enabled: Boolean = Shake.getReportConfiguration().isCrashVideoIncluded
 
         result.success(enabled)
     }
