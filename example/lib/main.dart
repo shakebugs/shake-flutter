@@ -22,7 +22,8 @@ Future<void> startShake() async {
   Shake.setInvokeShakeOnScreenshot(true);
   Shake.setInvokeShakeOnShakeDeviceEvent(true);
   Shake.setShowFloatingReportButton(true);
-  Shake.setAutoVideoRecording(true);
+  Shake.setFeedbackVideoIncluded(true);
+  Shake.setCrashVideoIncluded(true);
   Shake.setShowIntroMessage(true);
   Shake.setSensitiveDataRedactionEnabled(true);
   Shake.setConsoleLogsEnabled(false);

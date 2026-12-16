@@ -10,7 +10,6 @@ class SettingsController extends ChangeNotifier {
   bool blackboxEnabled = false;
   bool activityHistoryEnabled = false;
   bool consoleLogsEnabled = false;
-  bool screenRecordingEnabled = false;
   bool sensitiveDataEnabled = false;
   bool screenshotIncluded = false;
   bool feedbackVideoIncluded = false;
@@ -24,7 +23,6 @@ class SettingsController extends ChangeNotifier {
     blackboxEnabled = await Shake.isEnableBlackBox() ?? false;
     activityHistoryEnabled = await Shake.isEnableActivityHistory() ?? false;
     consoleLogsEnabled = await Shake.isConsoleLogsEnabled() ?? false;
-    screenRecordingEnabled = await Shake.isAutoVideoRecording() ?? false;
     sensitiveDataEnabled = await Shake.isSensitiveDataRedactionEnabled() ?? false;
     shakingThreshold = await Shake.getShakingThreshold() ?? shakingThreshold;
     screenshotIncluded = await Shake.isFeedbackScreenshotIncluded() ?? false;
@@ -73,12 +71,6 @@ class SettingsController extends ChangeNotifier {
     consoleLogsEnabled = enabled;
     notifyListeners();
     Shake.setConsoleLogsEnabled(enabled);
-  }
-
-  void setScreenRecording(bool enabled) {
-    screenRecordingEnabled = enabled;
-    notifyListeners();
-    Shake.setAutoVideoRecording(enabled);
   }
 
   void setSensitiveData(bool enabled) {

@@ -24,8 +24,6 @@ class OptionsSection extends StatelessWidget {
               controller.setActivityHistory),
           Toggle('Console logs', controller.consoleLogsEnabled,
               controller.setConsoleLogs),
-          Toggle('Screen recording', controller.screenRecordingEnabled,
-              controller.setScreenRecording),
           Toggle('Sensitive data redaction', controller.sensitiveDataEnabled,
               controller.setSensitiveData),
           Toggle('Feedback screenshot included', controller.screenshotIncluded,

@@ -125,10 +125,6 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
         [self setShowIntroMessage:call result:result];
     } else if([@"isShowIntroMessage" isEqualToString:call.method]) {
         [self isShowIntroMessage:call result:result];
-    } else if([@"setAutoVideoRecording" isEqualToString:call.method]) {
-        [self setAutoVideoRecording:call result:result];
-    } else if([@"isAutoVideoRecording" isEqualToString:call.method]) {
-        [self isAutoVideoRecording:call result:result];
     } else if([@"setConsoleLogsEnabled" isEqualToString:call.method]) {
         [self setConsoleLogsEnabled:call result:result];
     } else if([@"isConsoleLogsEnabled" isEqualToString:call.method]) {
@@ -568,18 +564,6 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
     BOOL isShowIntroMessage = SHKShake.configuration.setShowIntroMessage;
     NSNumber *isShowIntroMessageObj = [NSNumber numberWithBool:isShowIntroMessage];
     result(isShowIntroMessageObj);
-}
-
-- (void)setAutoVideoRecording:(FlutterMethodCall*) call result:(FlutterResult) result {
-    BOOL autoVideoRecording = [call.arguments[@"enabled"] boolValue];
-    SHKShake.configuration.isAutoVideoRecordingEnabled = autoVideoRecording;
-    result(nil);
-}
-
-- (void)isAutoVideoRecording:(FlutterMethodCall*) call result:(FlutterResult)result {
-    BOOL isAutoVideoRecording = SHKShake.configuration.isAutoVideoRecordingEnabled;
-    NSNumber *isAutoVideoRecordingObj = [NSNumber numberWithBool:isAutoVideoRecording];
-    result(isAutoVideoRecordingObj);
 }
 
 - (void)setConsoleLogsEnabled:(FlutterMethodCall*) call result:(FlutterResult) result {

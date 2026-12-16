@@ -160,19 +160,19 @@ class Shake {
     return await _channel.invokeMethod('isCrashScreenshotIncluded');
   }
 
-  /// Sets if the auto screen recording is included in fatal and non-fatal crash reports,
-  /// Dart errors included.
+  /// Sets if the screen is recorded and the last 15 seconds included in fatal and non-fatal
+  /// crash reports, Dart errors included.
   ///
-  /// Only has an effect while auto video recording is enabled, see [setAutoVideoRecording].
-  /// Has no effect on feedback, see [setFeedbackVideoIncluded].
-  /// ANR reports never include a video. It is enabled by default.
+  /// The screen is recorded while this or [setFeedbackVideoIncluded] is enabled, and the
+  /// system asks the user for permission first. Has no effect on feedback.
+  /// ANR reports never include a video. It is disabled by default.
   static Future<void> setCrashVideoIncluded(bool enabled) async {
     await _channel.invokeMethod('setCrashVideoIncluded', {
       'enabled': enabled,
     });
   }
 
-  /// Checks if the auto screen recording is included in crash reports.
+  /// Checks if the screen recording is included in crash reports.
   static Future<bool?> isCrashVideoIncluded() async {
     return await _channel.invokeMethod('isCrashVideoIncluded');
   }
@@ -371,15 +371,16 @@ class Shake {
     });
   }
 
-  /// Checks if the auto screen recording is included in feedback.
+  /// Checks if the screen recording is included in feedback.
   static Future<bool?> isFeedbackVideoIncluded() async {
     return await _channel.invokeMethod('isFeedbackVideoIncluded');
   }
 
-  /// Sets if the auto screen recording is included in feedback.
+  /// Sets if the screen is recorded and the last 15 seconds included in feedback.
   ///
-  /// Only has an effect while auto video recording is enabled, see [setAutoVideoRecording].
-  /// Has no effect on crash reports, see [setCrashVideoIncluded]. It is enabled by default.
+  /// The screen is recorded while this or [setCrashVideoIncluded] is enabled, and the
+  /// system asks the user for permission first. Has no effect on crash reports.
+  /// It is disabled by default.
   static Future<void> setFeedbackVideoIncluded(bool enabled) async {
     await _channel.invokeMethod('setFeedbackVideoIncluded', {
       'enabled': enabled,
@@ -436,16 +437,19 @@ class Shake {
     });
   }
 
-  /// Checks if automatic video recording is enabled.
+  /// Checks if the screen is recorded for feedback or crash reports.
+  @Deprecated('Use isFeedbackVideoIncluded and isCrashVideoIncluded.')
   static Future<bool?> isAutoVideoRecording() async {
-    return await _channel.invokeMethod('isAutoVideoRecording');
+    final bool feedback = await isFeedbackVideoIncluded() ?? false;
+    final bool crash = await isCrashVideoIncluded() ?? false;
+    return feedback || crash;
   }
 
-  /// Sets if automatic video recording is enabled.
+  /// Sets if the screen is recorded for both feedback and crash reports.
+  @Deprecated('Use setFeedbackVideoIncluded and setCrashVideoIncluded. This sets both of them.')
   static Future<void> setAutoVideoRecording(bool enabled) async {
-    await _channel.invokeMethod('setAutoVideoRecording', {
-      'enabled': enabled,
-    });
+    await setFeedbackVideoIncluded(enabled);
+    await setCrashVideoIncluded(enabled);
   }
 
   /// Checks if console logs are attached to the tickets.

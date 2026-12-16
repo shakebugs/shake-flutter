@@ -115,8 +115,6 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "isFeedbackVideoIncluded" -> isFeedbackVideoIncluded(call, result)
             "getShowIntroMessage" -> getShowIntroMessage(call, result)
             "setShowIntroMessage" -> setShowIntroMessage(call, result)
-            "isAutoVideoRecording" -> isAutoVideoRecording(call, result)
-            "setAutoVideoRecording" -> setAutoVideoRecording(call, result)
             "isConsoleLogsEnabled" -> isConsoleLogsEnabled(call, result)
             "setConsoleLogsEnabled" -> setConsoleLogsEnabled(call, result)
             "log" -> log(call, result)
@@ -558,18 +556,6 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
 
         val logLevel = mapper?.mapToLogLevel(logLevelStr)
         Shake.log(logLevel, message)
-
-        result.success(null)
-    }
-
-    private fun isAutoVideoRecording(call: MethodCall, result: Result) {
-        val enabled: Boolean = Shake.getReportConfiguration().isAutoVideoRecording
-        result.success(enabled)
-    }
-
-    private fun setAutoVideoRecording(call: MethodCall, result: Result) {
-        val enabled: Boolean? = call.argument("enabled")
-        enabled?.let { Shake.getReportConfiguration().isAutoVideoRecording = it }
 
         result.success(null)
     }
