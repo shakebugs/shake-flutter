@@ -111,6 +111,8 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "setDefaultScreen" -> setDefaultScreen(call, result)
             "setFeedbackScreenshotIncluded" -> setFeedbackScreenshotIncluded(call, result)
             "isFeedbackScreenshotIncluded" -> isFeedbackScreenshotIncluded(call, result)
+            "setFeedbackVideoIncluded" -> setFeedbackVideoIncluded(call, result)
+            "isFeedbackVideoIncluded" -> isFeedbackVideoIncluded(call, result)
             "getShowIntroMessage" -> getShowIntroMessage(call, result)
             "setShowIntroMessage" -> setShowIntroMessage(call, result)
             "isAutoVideoRecording" -> isAutoVideoRecording(call, result)
@@ -472,6 +474,19 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
     private fun setFeedbackScreenshotIncluded(call: MethodCall, result: Result) {
         val enabled: Boolean? = call.argument("enabled")
         enabled?.let { Shake.getReportConfiguration().isFeedbackScreenshotIncluded = it }
+
+        result.success(null)
+    }
+
+    private fun isFeedbackVideoIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.getReportConfiguration().isFeedbackVideoIncluded
+
+        result.success(enabled)
+    }
+
+    private fun setFeedbackVideoIncluded(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.getReportConfiguration().isFeedbackVideoIncluded = it }
 
         result.success(null)
     }

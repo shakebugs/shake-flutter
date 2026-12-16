@@ -30,6 +30,8 @@ class OptionsSection extends StatelessWidget {
               controller.setSensitiveData),
           Toggle('Feedback screenshot included', controller.screenshotIncluded,
               controller.setScreenshotIncluded),
+          Toggle('Feedback video included', controller.feedbackVideoIncluded,
+              controller.setFeedbackVideoIncluded),
         ],
       ),
     );

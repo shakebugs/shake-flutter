@@ -164,6 +164,7 @@ class Shake {
   /// Dart errors included.
   ///
   /// Only has an effect while auto video recording is enabled, see [setAutoVideoRecording].
+  /// Has no effect on feedback, see [setFeedbackVideoIncluded].
   /// ANR reports never include a video. It is enabled by default.
   static Future<void> setCrashVideoIncluded(bool enabled) async {
     await _channel.invokeMethod('setCrashVideoIncluded', {
@@ -366,6 +367,21 @@ class Shake {
   /// Has no effect on crash reports, see [setCrashScreenshotIncluded].
   static Future<void> setFeedbackScreenshotIncluded(bool enabled) async {
     await _channel.invokeMethod('setFeedbackScreenshotIncluded', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if the auto screen recording is included in feedback.
+  static Future<bool?> isFeedbackVideoIncluded() async {
+    return await _channel.invokeMethod('isFeedbackVideoIncluded');
+  }
+
+  /// Sets if the auto screen recording is included in feedback.
+  ///
+  /// Only has an effect while auto video recording is enabled, see [setAutoVideoRecording].
+  /// Has no effect on crash reports, see [setCrashVideoIncluded]. It is enabled by default.
+  static Future<void> setFeedbackVideoIncluded(bool enabled) async {
+    await _channel.invokeMethod('setFeedbackVideoIncluded', {
       'enabled': enabled,
     });
   }

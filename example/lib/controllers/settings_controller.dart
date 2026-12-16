@@ -13,6 +13,7 @@ class SettingsController extends ChangeNotifier {
   bool screenRecordingEnabled = false;
   bool sensitiveDataEnabled = false;
   bool screenshotIncluded = false;
+  bool feedbackVideoIncluded = false;
   int shakingThreshold = 400;
 
   Future<void> load() async {
@@ -27,6 +28,7 @@ class SettingsController extends ChangeNotifier {
     sensitiveDataEnabled = await Shake.isSensitiveDataRedactionEnabled() ?? false;
     shakingThreshold = await Shake.getShakingThreshold() ?? shakingThreshold;
     screenshotIncluded = await Shake.isFeedbackScreenshotIncluded() ?? false;
+    feedbackVideoIncluded = await Shake.isFeedbackVideoIncluded() ?? false;
 
     notifyListeners();
   }
@@ -89,6 +91,12 @@ class SettingsController extends ChangeNotifier {
     screenshotIncluded = enabled;
     notifyListeners();
     Shake.setFeedbackScreenshotIncluded(enabled);
+  }
+
+  void setFeedbackVideoIncluded(bool enabled) {
+    feedbackVideoIncluded = enabled;
+    notifyListeners();
+    Shake.setFeedbackVideoIncluded(enabled);
   }
 
   void setShakingThreshold(int threshold) {

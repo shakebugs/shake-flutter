@@ -103,6 +103,10 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
         [self setFeedbackScreenshotIncluded:call result:result];
     } else if([@"isFeedbackScreenshotIncluded" isEqualToString:call.method]){
         [self isFeedbackScreenshotIncluded:call result:result];
+    } else if([@"setFeedbackVideoIncluded" isEqualToString:call.method]){
+        [self setFeedbackVideoIncluded:call result:result];
+    } else if([@"isFeedbackVideoIncluded" isEqualToString:call.method]){
+        [self isFeedbackVideoIncluded:call result:result];
     } else if ([@"setShakeReportData" isEqualToString:call.method]) {
         [self setShakeReportData:call result:result];
     } else if ([@"silentReport" isEqualToString:call.method]) {
@@ -467,6 +471,18 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
 
 - (void)setFeedbackScreenshotIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
     SHKShake.configuration.isFeedbackScreenshotIncluded = [call.arguments[@"enabled"] boolValue];
+
+    result(nil);
+}
+
+- (void)isFeedbackVideoIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
+    BOOL isIncluded = SHKShake.configuration.isFeedbackVideoIncluded;
+
+    result([NSNumber numberWithBool:isIncluded]);
+}
+
+- (void)setFeedbackVideoIncluded:(FlutterMethodCall*) call result:(FlutterResult) result {
+    SHKShake.configuration.isFeedbackVideoIncluded = [call.arguments[@"enabled"] boolValue];
 
     result(nil);
 }
