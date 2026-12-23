@@ -1,3 +1,15 @@
+# 18.2.0
+
+- Introduced Dart crash reporting, including errors of isolates you start (`Shake.addIsolateErrorListener`)
+- Introduced app hang detection (`setAnrDetectionEnabled`, `setAnrThresholdMs`, `setAnrDetectionWithDebuggerEnabled`)
+- Added the `dart run shake_flutter:upload_symbols` command for uploading debug files
+- Crashes and app hangs are added to the activity history
+- Raised the minimum iOS version to 15.0 for Xcode 27
+- Apps that use CocoaPods get the Shake iOS SDK from GitHub, because CocoaPods Trunk is read-only
+- Fixed the back button, large title and navigation bar on Shake screens on iOS 26 and later
+- Fixed the device memory shown in reports on iOS
+- Only HTTP and HTTPS requests are added to the session data
+
 # 18.0.0
 
 - Introduced crash reporting
