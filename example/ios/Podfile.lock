@@ -74,10 +74,10 @@ PODS:
     - Flutter
     - FlutterMacOS
   - PromisesObjC (2.4.1)
-  - Shake-Staging (18.2.0-rc.1666)
+  - Shake-Staging (18.2.0-rc.1675)
   - shake_flutter (0.0.1):
     - Flutter
-    - Shake-Staging (~> 18.2.0-rc.1666)
+    - Shake-Staging (~> 18.2.0-rc)
   - url_launcher_ios (0.0.1):
     - Flutter
 
@@ -143,8 +143,8 @@ SPEC CHECKSUMS:
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
-  Shake-Staging: d5f90164abdd83691ccd77d7386ef5dd46f682bb
-  shake_flutter: aa5ce7874436c7a13db50c0c15aaf6c866a2f4f2
+  Shake-Staging: 0891e8d01c7c3747bde66c476cf98d567ca7bdec
+  shake_flutter: 82bff89ddbe4865d6b2335154045263f50cd8d6a
   url_launcher_ios: 694010445543906933d732453a59da0a173ae33d
 
 PODFILE CHECKSUM: 310ae4cfab5dedca1fc7b46e125777fdb37c87e9

@@ -21,6 +21,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+# Run with: dart run shake_flutter:upload_symbols
+executables:
+  upload_symbols:
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 

@@ -88,6 +88,12 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "isCrashReportingEnabled" -> isCrashReportingEnabled(call, result)
             "setAskForCrashDescription" -> setAskForCrashDescription(call, result)
             "isAskForCrashDescription" -> isAskForCrashDescription(call, result)
+            "setAnrDetectionEnabled" -> setAnrDetectionEnabled(call, result)
+            "isAnrDetectionEnabled" -> isAnrDetectionEnabled(call, result)
+            "setAnrThresholdMs" -> setAnrThresholdMs(call, result)
+            "getAnrThresholdMs" -> getAnrThresholdMs(call, result)
+            "setAnrDetectionWithDebuggerEnabled" -> setAnrDetectionWithDebuggerEnabled(call, result)
+            "isAnrDetectionWithDebuggerEnabled" -> isAnrDetectionWithDebuggerEnabled(call, result)
             "handleExternalCrash" -> handleExternalCrash(call, result)
             "setShowFloatingReportButton" -> setShowFloatingReportButton(call, result)
             "isShowFloatingReportButton" -> isShowFloatingReportButton(call, result)
@@ -270,6 +276,46 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         enabled?.let { Shake.setAskForCrashDescription(it) }
 
         result.success(null)
+    }
+
+    private fun setAnrDetectionEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setAnrDetectionEnabled(it) }
+
+        result.success(null)
+    }
+
+    private fun isAnrDetectionEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isAnrDetectionEnabled()
+
+        result.success(enabled)
+    }
+
+    private fun setAnrThresholdMs(call: MethodCall, result: Result) {
+        // Dart ints arrive as Int or Long depending on their size.
+        val thresholdMs: Number? = call.argument("thresholdMs")
+        thresholdMs?.let { Shake.setAnrThresholdMs(it.toLong()) }
+
+        result.success(null)
+    }
+
+    private fun getAnrThresholdMs(call: MethodCall, result: Result) {
+        val thresholdMs: Long = Shake.getAnrThresholdMs()
+
+        result.success(thresholdMs)
+    }
+
+    private fun setAnrDetectionWithDebuggerEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setAnrDetectionWithDebuggerEnabled(it) }
+
+        result.success(null)
+    }
+
+    private fun isAnrDetectionWithDebuggerEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isAnrDetectionWithDebuggerEnabled()
+
+        result.success(enabled)
     }
 
     private fun isAskForCrashDescription(call: MethodCall, result: Result) {

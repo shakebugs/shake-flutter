@@ -77,3 +77,6 @@ dependencies {
 flutter {
     source '../..'
 }
+
+// Uploads the Dart symbols and the native debug files of release builds to Shake (needs SHAKE_API_KEY_ANDROID).
+apply from: "${project(':shake_flutter').projectDir}/upload-debug-files.gradle"

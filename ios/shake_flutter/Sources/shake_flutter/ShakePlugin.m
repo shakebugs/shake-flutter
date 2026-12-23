@@ -1,6 +1,7 @@
 #import "./include/shake_flutter/ShakePlugin.h"
 
 #import <CoreText/CoreText.h>
+#import <math.h>
 
 static FlutterMethodChannel *channel = nil;
 static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
@@ -56,6 +57,18 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
         [self setAskForCrashDescription:call result:result];
     } else if([@"isAskForCrashDescription" isEqualToString:call.method]) {
         [self isAskForCrashDescription:call result:result];
+    } else if([@"setAnrDetectionEnabled" isEqualToString:call.method]) {
+        [self setAnrDetectionEnabled:call result:result];
+    } else if([@"isAnrDetectionEnabled" isEqualToString:call.method]) {
+        [self isAnrDetectionEnabled:call result:result];
+    } else if([@"setAnrThresholdMs" isEqualToString:call.method]) {
+        [self setAnrThresholdMs:call result:result];
+    } else if([@"getAnrThresholdMs" isEqualToString:call.method]) {
+        [self getAnrThresholdMs:call result:result];
+    } else if([@"setAnrDetectionWithDebuggerEnabled" isEqualToString:call.method]) {
+        [self setAnrDetectionWithDebuggerEnabled:call result:result];
+    } else if([@"isAnrDetectionWithDebuggerEnabled" isEqualToString:call.method]) {
+        [self isAnrDetectionWithDebuggerEnabled:call result:result];
     } else if([@"handleExternalCrash" isEqualToString:call.method]) {
         [self handleExternalCrash:call result:result];
     } else if([@"setShowFloatingReportButton" isEqualToString:call.method]) {
@@ -269,6 +282,50 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
     NSNumber *isAskForCrashDescriptionObj = [NSNumber numberWithBool:isAskForCrashDescription];
 
     result(isAskForCrashDescriptionObj);
+}
+
+- (void)setAnrDetectionEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL anrDetectionEnabled = [call.arguments[@"enabled"] boolValue];
+    SHKShake.configuration.isAnrDetectionEnabled = anrDetectionEnabled;
+
+    result(nil);
+}
+
+- (void)isAnrDetectionEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL isAnrDetectionEnabled = SHKShake.configuration.isAnrDetectionEnabled;
+    NSNumber *isAnrDetectionEnabledObj = [NSNumber numberWithBool:isAnrDetectionEnabled];
+
+    result(isAnrDetectionEnabledObj);
+}
+
+/// The Dart API takes milliseconds, like Android. The iOS SDK takes seconds.
+- (void)setAnrThresholdMs:(FlutterMethodCall*) call result:(FlutterResult)result {
+    id thresholdMs = call.arguments[@"thresholdMs"];
+    if ([thresholdMs isKindOfClass:[NSNumber class]]) {
+        SHKShake.configuration.anrThreshold = [thresholdMs doubleValue] / 1000.0;
+    }
+
+    result(nil);
+}
+
+- (void)getAnrThresholdMs:(FlutterMethodCall*) call result:(FlutterResult)result {
+    NSTimeInterval threshold = SHKShake.configuration.anrThreshold;
+    NSNumber *thresholdMs = [NSNumber numberWithLongLong:(long long)llround(threshold * 1000.0)];
+
+    result(thresholdMs);
+}
+
+- (void)setAnrDetectionWithDebuggerEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL enabled = [call.arguments[@"enabled"] boolValue];
+    SHKShake.configuration.isAnrDetectionWithDebuggerEnabled = enabled;
+
+    result(nil);
+}
+
+- (void)isAnrDetectionWithDebuggerEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL enabled = SHKShake.configuration.isAnrDetectionWithDebuggerEnabled;
+
+    result([NSNumber numberWithBool:enabled]);
 }
 
 - (void)handleExternalCrash:(FlutterMethodCall*) call result:(FlutterResult)result {
