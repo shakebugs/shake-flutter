@@ -1,5 +1,4 @@
 source 'https://github.com/CocoaPods/Specs.git'
-source 'git@github.com:shakebugs/Specs.git'
 
 # Uncomment this line to define a global platform for your project
 platform :ios, '15.0'
