@@ -12,10 +12,10 @@ Shake SDK Flutter plugin
   s.source_files = 'shake_flutter/Sources/shake_flutter/**/*.{h,m,swift}'
   s.public_header_files = 'shake_flutter/Sources/shake_flutter/include/**/*.h'
   s.dependency 'Flutter'
-  s.platform = :ios, '12.0'
+  s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice. Only x86_64 simulators are supported.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'VALID_ARCHS[sdk=iphonesimulator*]' => 'x86_64' }
   s.swift_version = '5.0'
-  s.dependency "#{ENV['IOS_SHAKE_COCOAPOD_PACKAGE']}", "~> 18.0.0-rc"
+  s.dependency "#{ENV['IOS_SHAKE_COCOAPOD_PACKAGE']}", "~> 18.2.0-rc"
 end

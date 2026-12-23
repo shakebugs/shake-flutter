@@ -3,10 +3,10 @@
     {
       "identity" : "shake-ios-staging",
       "kind" : "remoteSourceControl",
-      "location" : "git@github.com:shakebugs/shake-ios-staging.git",
+      "location" : "https://github.com/shakebugs/shake-ios-staging.git",
       "state" : {
-        "revision" : "6973d58b25a720b8f3eb2e60e5816e8dfa2b5f9a",
-        "version" : "18.0.0-rc.1647"
+        "revision" : "f8989c29b3aa2cd21bab72d8aa678ac6f9b77102",
+        "version" : "18.2.0-rc.1675"
       }
     }
   ],

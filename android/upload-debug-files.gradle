@@ -1,0 +1,97 @@
+// Uploads the debug files of your Android app to Shake after every build that creates them, after its package, bundle
+// or assemble task: the Dart symbols (if you build with --split-debug-info=build/symbols) and the R8 mapping file (if
+// the build has one). The Dart symbols are only uploaded for non-debug builds, a debug build does not use them.
+//
+// Add this line at the end of android/app/build.gradle:
+//
+//   apply from: "${project(':shake_flutter').projectDir}/upload-debug-files.gradle"
+//
+// (build.gradle.kts: apply(from = "${project(":shake_flutter").projectDir}/upload-debug-files.gradle"))
+//
+// The upload needs the api key of your Android app in the SHAKE_API_KEY_ANDROID (or SHAKE_API_KEY) environment
+// variable. Without it the task does nothing. A failed upload only prints a message, set SHAKE_FAIL_BUILD_ON_ERROR=1
+// to fail the build instead.
+// Other environment variables: SHAKE_APP_ID_ANDROID (default: the application id of the variant), SHAKE_SYMBOLS_DIR
+// (default: build/symbols), SHAKE_ENDPOINT_URL.
+//
+// The task gives the files, the application id and the version of the variant to `dart run shake_flutter:upload_symbols`,
+// the same command that you can run by hand.
+
+import org.gradle.api.tasks.StopExecutionException
+
+def shakeProjectRoot = rootProject.projectDir.parentFile
+def shakeFailBuildOnError = ['1', 'true'].contains(System.getenv('SHAKE_FAIL_BUILD_ON_ERROR'))
+def shakeDart = {
+    def properties = new Properties()
+    def file = rootProject.file('local.properties')
+    if (file.exists()) file.withReader('UTF-8') { properties.load(it) }
+    def sdk = properties.getProperty('flutter.sdk') ?: System.getenv('FLUTTER_ROOT')
+    def executable = System.getProperty('os.name').toLowerCase().contains('windows') ? 'dart.bat' : 'dart'
+    return sdk ? "${sdk}/bin/${executable}".toString() : executable
+}()
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def variantName = variant.name
+        def taskSuffix = variantName.substring(0, 1).toUpperCase() + variantName.substring(1)
+        def variantAppId = variant.applicationId
+        def variantOutput = variant.outputs.isEmpty() ? null : variant.outputs.first()
+        def isDebugType = variant.buildType?.startsWith('debug')
+        // Only a variant that runs R8 writes a mapping file. Without this check an old mapping.txt, left in the build
+        // directory from a time R8 was on, would be uploaded with every build under the current version.
+        def runsR8 = variant.minifyEnabled
+
+        def upload = tasks.register("shakeUploadDebugFiles${taskSuffix}", Exec) {
+            group = 'shake'
+            description = "Uploads the Dart symbols and the native debug files of ${variantName} to Shake."
+            ignoreExitValue = !shakeFailBuildOnError
+            workingDir = shakeProjectRoot
+            doFirst {
+                // The Dart symbols (a build with --split-debug-info) and the R8 mapping (if R8 ran). Debug builds have
+                // no Dart symbols, and the symbols folder can hold the ones of an earlier release build.
+                def symbolsDir = new File(System.getenv('SHAKE_SYMBOLS_DIR') ?: new File(shakeProjectRoot, 'build/symbols').path)
+                def hasSymbols = !isDebugType && symbolsDir.isDirectory()
+                def mapping = new File(project.layout.buildDirectory.get().asFile, "outputs/mapping/${variantName}/mapping.txt")
+                def hasMapping = runsR8 && mapping.exists()
+                if (!hasSymbols && !hasMapping) {
+                    def message = "SHAKE_SCRIPT: no Dart symbols (${symbolsDir}) or mapping file found for ${variantName}, debug files are not uploaded."
+                    if (isDebugType) logger.info(message) else logger.warn(message)
+                    throw new StopExecutionException()
+                }
+
+                def apiKey = System.getenv('SHAKE_API_KEY_ANDROID') ?: System.getenv('SHAKE_API_KEY')
+                if (!apiKey) {
+                    def message = 'SHAKE_SCRIPT: no api key (SHAKE_API_KEY_ANDROID or SHAKE_API_KEY), debug files are not uploaded.'
+                    if (isDebugType) logger.info(message) else logger.warn(message)
+                    throw new StopExecutionException()
+                }
+
+                // The version of this build. Flutter takes it from pubspec.yaml or from the --build-name and
+                // --build-number options, so it is read from the build instead of the pubspec.
+                def versionName = variantOutput?.versionName?.getOrNull()
+                def versionCode = variantOutput?.versionCode?.getOrNull()
+                if (!versionName || versionCode == null) {
+                    logger.warn("SHAKE_SCRIPT: the version of ${variantName} is not known, debug files are not uploaded.")
+                    throw new StopExecutionException()
+                }
+
+                def appId = System.getenv('SHAKE_APP_ID_ANDROID') ?: variantAppId.get()
+
+                def args = ['run', 'shake_flutter:upload_symbols', '--os', 'android',
+                            '--app-id', appId,
+                            '--version-name', versionName.toString(), '--version-code', versionCode.toString()]
+                if (hasSymbols) args += ['--symbols-dir', symbolsDir.absolutePath]
+                if (hasMapping) args += ['--mapping', mapping.absolutePath]
+                if (System.getenv('SHAKE_ENDPOINT_URL')) args += ['--endpoint-url', System.getenv('SHAKE_ENDPOINT_URL')]
+                environment('SHAKE_API_KEY', apiKey)
+                commandLine([shakeDart] + args)
+            }
+        }
+        // package covers installing from the IDE, assemble and bundle cover the command line.
+        tasks.matching {
+            it.name == "assemble${taskSuffix}" || it.name == "package${taskSuffix}" || it.name == "bundle${taskSuffix}"
+        }.configureEach {
+            finalizedBy(upload)
+        }
+    }
+}

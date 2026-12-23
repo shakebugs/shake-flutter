@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:shake_flutter/enums/log_level.dart';
 import 'package:shake_flutter/enums/shake_screen.dart';
 import 'package:shake_flutter/helpers/configuration.dart';
+import 'package:shake_flutter/helpers/crash_reporter.dart';
 import 'package:shake_flutter/helpers/network_tracker.dart';
 import 'package:shake_flutter/helpers/notifications_tracker.dart';
 import 'package:shake_flutter/models/chat_notification.dart';
@@ -24,6 +26,7 @@ class Shake {
   static NotificationsTracker _notificationsTracker = NotificationsTracker();
   static NetworkTracker _networkTracker = NetworkTracker();
   static Mapper _mapper = Mapper();
+  static CrashReporter _crashReporter = CrashReporter();
 
   /// Initializes Shake.
   ///
@@ -31,6 +34,7 @@ class Shake {
   /// Shake won't work if method is not called.
   static Future<void> start(String apiKey) async {
     _channel.setMethodCallHandler(_channelMethodHandler);
+    _crashReporter.attach(_handleExternalCrash);
     await _channel.invokeMethod('start', {
       'apiKey': apiKey,
     });
@@ -113,6 +117,133 @@ class Shake {
     await _channel.invokeMethod('setEnableActivityHistory', {
       'enabled': enabled,
     });
+  }
+
+  /// Sets if crash reporting is enabled.
+  ///
+  /// Covers both crashes of the app and uncaught Dart errors.
+  static Future<void> setCrashReportingEnabled(bool enabled) async {
+    await _channel.invokeMethod('setCrashReportingEnabled', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if crash reporting is enabled.
+  static Future<bool?> isCrashReportingEnabled() async {
+    return await _channel.invokeMethod('isCrashReportingEnabled');
+  }
+
+  /// Sets if users are asked to describe what they were doing when the app crashed.
+  static Future<void> setAskForCrashDescription(bool enabled) async {
+    await _channel.invokeMethod('setAskForCrashDescription', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if users are asked to describe what they were doing when the app crashed.
+  static Future<bool?> isAskForCrashDescription() async {
+    return await _channel.invokeMethod('isAskForCrashDescription');
+  }
+
+  /// Sets if app freezes are reported: ANRs on Android and app hangs on iOS.
+  ///
+  /// A freeze is the app's main thread not responding for longer than the threshold, see
+  /// [setAnrThresholdMs]. It is enabled by default and independent from crash reporting.
+  static Future<void> setAnrDetectionEnabled(bool enabled) async {
+    await _channel.invokeMethod('setAnrDetectionEnabled', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if app freezes are reported.
+  static Future<bool?> isAnrDetectionEnabled() async {
+    return await _channel.invokeMethod('isAnrDetectionEnabled');
+  }
+
+  /// Sets how long the app's main thread must not respond, in milliseconds, to be reported as a
+  /// freeze. The default is 5000, the smallest value is 1000.
+  static Future<void> setAnrThresholdMs(int thresholdMs) async {
+    await _channel.invokeMethod('setAnrThresholdMs', {
+      'thresholdMs': thresholdMs,
+    });
+  }
+
+  /// Returns how long the app's main thread must not respond, in milliseconds, to be reported
+  /// as a freeze.
+  static Future<int?> getAnrThresholdMs() async {
+    return await _channel.invokeMethod('getAnrThresholdMs');
+  }
+
+  /// Sets if app freezes are reported also while a native debugger is attached.
+  ///
+  /// Disabled by default, because a breakpoint pauses the main thread and looks exactly like a
+  /// freeze. Enable it to test freeze reports while debugging, for example a debug build on a
+  /// physical iPhone, which always runs with a debugger attached. Expect a report for every
+  /// pause longer than the threshold. Crash detection stays off on iOS while a debugger is
+  /// attached.
+  static Future<void> setAnrDetectionWithDebuggerEnabled(bool enabled) async {
+    await _channel.invokeMethod('setAnrDetectionWithDebuggerEnabled', {
+      'enabled': enabled,
+    });
+  }
+
+  /// Checks if app freezes are reported also while a native debugger is attached.
+  static Future<bool?> isAnrDetectionWithDebuggerEnabled() async {
+    return await _channel.invokeMethod('isAnrDetectionWithDebuggerEnabled');
+  }
+
+  /// Reports a caught error to the crash reporter as a non fatal issue.
+  ///
+  /// Uncaught Dart errors are reported automatically as fatal ones.
+  /// Cluster id affects dashboard grouping.
+  static Future<void> handleError(
+    Object error,
+    StackTrace? stackTrace, {
+    String? clusterId,
+  }) async {
+    await _handleExternalCrash(
+      _crashReporter.buildCrash(error, stackTrace, false, clusterId),
+    );
+  }
+
+  /// Reports uncaught errors of an isolate you started.
+  ///
+  /// Errors of the main isolate are reported automatically, errors of any other isolate are not.
+  /// Isolates only send their errors as text, so the type of the error in the report is taken
+  /// from it and falls back to IsolateError.
+  ///
+  /// Dart does not kill the app when an isolate fails, so by default the error is reported the
+  /// way an uncaught error of the main isolate is. Pass `fatal: false` to report it as a non
+  /// fatal issue, which never asks the user for a description.
+  ///
+  /// An isolate can end before a listener is added to it. Start it paused to be sure to catch
+  /// its first error, and resume it once the listener is added:
+  ///
+  /// ```dart
+  /// final isolate = await Isolate.spawn(worker, data, paused: true);
+  /// Shake.addIsolateErrorListener(isolate);
+  /// isolate.resume(isolate.pauseCapability!);
+  /// ```
+  ///
+  /// Returns the port receiving the errors, which is what [removeIsolateErrorListener] needs.
+  static RawReceivePort addIsolateErrorListener(
+    Isolate isolate, {
+    bool fatal = true,
+    String? clusterId,
+  }) {
+    final port = RawReceivePort((dynamic message) {
+      _crashReporter.reportIsolateError(message, fatal, clusterId);
+    });
+
+    isolate.addErrorListener(port.sendPort);
+
+    return port;
+  }
+
+  /// Stops reporting errors of an isolate, [port] is what [addIsolateErrorListener] returned.
+  static void removeIsolateErrorListener(Isolate isolate, RawReceivePort port) {
+    isolate.removeErrorListener(port.sendPort);
+    port.close();
   }
 
   /// Checks if activity history events are tracked.
@@ -424,6 +555,11 @@ class Shake {
     await _channel.invokeMethod('setTags', {
       'tags': tags,
     });
+  }
+
+  /// Sends a Dart crash to the native crash reporter.
+  static Future<void> _handleExternalCrash(Map<String, dynamic> crash) async {
+    await _channel.invokeMethod('handleExternalCrash', crash);
   }
 
   /// Handles method calls from native to Flutter

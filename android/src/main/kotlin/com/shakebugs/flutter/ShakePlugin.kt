@@ -15,6 +15,9 @@ import com.shakebugs.shake.chat.UnreadChatMessagesListener
 import com.shakebugs.shake.form.ShakeForm
 import com.shakebugs.shake.internal.domain.models.NetworkRequest
 import com.shakebugs.shake.internal.domain.models.NotificationEvent
+import com.shakebugs.shake.report.ExternalCrash
+import com.shakebugs.shake.report.ExternalCrashBinaryImage
+import com.shakebugs.shake.report.ExternalCrashFrame
 import com.shakebugs.shake.report.ShakeDismissListener
 import com.shakebugs.shake.report.ShakeOpenListener
 import com.shakebugs.shake.report.ShakeSubmitListener
@@ -81,6 +84,17 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             "isEnableBlackBox" -> isEnableBlackBox(call, result)
             "setEnableActivityHistory" -> setEnableActivityHistory(call, result)
             "isEnableActivityHistory" -> isEnableActivityHistory(call, result)
+            "setCrashReportingEnabled" -> setCrashReportingEnabled(call, result)
+            "isCrashReportingEnabled" -> isCrashReportingEnabled(call, result)
+            "setAskForCrashDescription" -> setAskForCrashDescription(call, result)
+            "isAskForCrashDescription" -> isAskForCrashDescription(call, result)
+            "setAnrDetectionEnabled" -> setAnrDetectionEnabled(call, result)
+            "isAnrDetectionEnabled" -> isAnrDetectionEnabled(call, result)
+            "setAnrThresholdMs" -> setAnrThresholdMs(call, result)
+            "getAnrThresholdMs" -> getAnrThresholdMs(call, result)
+            "setAnrDetectionWithDebuggerEnabled" -> setAnrDetectionWithDebuggerEnabled(call, result)
+            "isAnrDetectionWithDebuggerEnabled" -> isAnrDetectionWithDebuggerEnabled(call, result)
+            "handleExternalCrash" -> handleExternalCrash(call, result)
             "setShowFloatingReportButton" -> setShowFloatingReportButton(call, result)
             "isShowFloatingReportButton" -> isShowFloatingReportButton(call, result)
             "setInvokeShakeOnShakeDeviceEvent" -> setInvokeShakeOnShakeDeviceEvent(call, result)
@@ -242,6 +256,115 @@ class ShakePlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         val enabled: Boolean = Shake.getReportConfiguration().isEnableActivityHistory
 
         result.success(enabled)
+    }
+
+    private fun setCrashReportingEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setCrashReportingEnabled(it) }
+
+        result.success(null)
+    }
+
+    private fun isCrashReportingEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isCrashReportingEnabled()
+
+        result.success(enabled)
+    }
+
+    private fun setAskForCrashDescription(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setAskForCrashDescription(it) }
+
+        result.success(null)
+    }
+
+    private fun setAnrDetectionEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setAnrDetectionEnabled(it) }
+
+        result.success(null)
+    }
+
+    private fun isAnrDetectionEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isAnrDetectionEnabled()
+
+        result.success(enabled)
+    }
+
+    private fun setAnrThresholdMs(call: MethodCall, result: Result) {
+        // Dart ints arrive as Int or Long depending on their size.
+        val thresholdMs: Number? = call.argument("thresholdMs")
+        thresholdMs?.let { Shake.setAnrThresholdMs(it.toLong()) }
+
+        result.success(null)
+    }
+
+    private fun getAnrThresholdMs(call: MethodCall, result: Result) {
+        val thresholdMs: Long = Shake.getAnrThresholdMs()
+
+        result.success(thresholdMs)
+    }
+
+    private fun setAnrDetectionWithDebuggerEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean? = call.argument("enabled")
+        enabled?.let { Shake.setAnrDetectionWithDebuggerEnabled(it) }
+
+        result.success(null)
+    }
+
+    private fun isAnrDetectionWithDebuggerEnabled(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isAnrDetectionWithDebuggerEnabled()
+
+        result.success(enabled)
+    }
+
+    private fun isAskForCrashDescription(call: MethodCall, result: Result) {
+        val enabled: Boolean = Shake.isAskForCrashDescription()
+
+        result.success(enabled)
+    }
+
+    private fun handleExternalCrash(call: MethodCall, result: Result) {
+        val type: String? = call.argument("type")
+        val message: String? = call.argument("message")
+        val frames: List<Map<String, Any?>>? = call.argument("frames")
+        val binaryImages: List<Map<String, Any?>>? = call.argument("binaryImages")
+        val threadName: String? = call.argument("threadName")
+        val rawStackTrace: String? = call.argument("rawStackTrace")
+        val fatal: Boolean = call.argument("fatal") ?: false
+        val clusterId: String? = call.argument("clusterId")
+
+        if (type == null) {
+            result.success(null)
+            return
+        }
+
+        val crashFrames: List<ExternalCrashFrame> = frames.orEmpty().map { frame ->
+            ExternalCrashFrame(
+                frame["file"] as? String,
+                frame["line"] as? String,
+                frame["method"] as? String,
+                frame["is_application"] as? Boolean ?: false,
+                frame["object_name"] as? String,
+                (frame["object_addr"] as? Number)?.toLong(),
+                (frame["instruction_addr"] as? Number)?.toLong(),
+                (frame["symbol_addr"] as? Number)?.toLong()
+            )
+        }
+
+        val crashBinaryImages: List<ExternalCrashBinaryImage> = binaryImages.orEmpty().map { image ->
+            ExternalCrashBinaryImage(
+                image["name"] as? String,
+                image["uuid"] as? String,
+                (image["image_addr"] as? Number)?.toLong()
+            )
+        }
+
+        Shake.handleExternalCrash(
+            ExternalCrash(type, message, crashFrames, rawStackTrace, fatal, clusterId, false, crashBinaryImages, threadName)
+        )
+
+        result.success(null)
     }
 
     private fun setShowFloatingReportButton(call: MethodCall, result: Result) {

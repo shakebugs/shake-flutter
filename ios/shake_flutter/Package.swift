@@ -6,13 +6,13 @@ let url: String = ProcessInfo.processInfo.environment["IOS_SHAKE_SPM_URL"]!
 let packageName: String = ProcessInfo.processInfo.environment["IOS_SHAKE_SPM_PACKAGE"]!
 
 let shakeDependency: Package.Dependency = url.contains("staging")
-    ? .package(url: url, exact: "18.0.0-rc.1647")
-    : .package(url: url, .upToNextMinor(from: "18.0.0"))
+    ? .package(url: url, exact: "18.2.0-rc.1675")
+    : .package(url: url, .upToNextMinor(from: "18.2.0"))
 
 let package = Package(
     name: "shake_flutter",
     platforms: [
-        .iOS("12.0")
+        .iOS("15.0")
     ],
     products: [
         .library(name: "shake-flutter", targets: ["shake_flutter"])

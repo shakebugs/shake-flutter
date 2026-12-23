@@ -1,6 +1,7 @@
 #import "./include/shake_flutter/ShakePlugin.h"
 
 #import <CoreText/CoreText.h>
+#import <math.h>
 
 static FlutterMethodChannel *channel = nil;
 static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
@@ -48,6 +49,28 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
         [self setEnableBlackBox:call result:result];
     } else if([@"isEnableBlackBox" isEqualToString:call.method]) {
         [self isEnableBlackBox:call result:result];
+    } else if([@"setCrashReportingEnabled" isEqualToString:call.method]) {
+        [self setCrashReportingEnabled:call result:result];
+    } else if([@"isCrashReportingEnabled" isEqualToString:call.method]) {
+        [self isCrashReportingEnabled:call result:result];
+    } else if([@"setAskForCrashDescription" isEqualToString:call.method]) {
+        [self setAskForCrashDescription:call result:result];
+    } else if([@"isAskForCrashDescription" isEqualToString:call.method]) {
+        [self isAskForCrashDescription:call result:result];
+    } else if([@"setAnrDetectionEnabled" isEqualToString:call.method]) {
+        [self setAnrDetectionEnabled:call result:result];
+    } else if([@"isAnrDetectionEnabled" isEqualToString:call.method]) {
+        [self isAnrDetectionEnabled:call result:result];
+    } else if([@"setAnrThresholdMs" isEqualToString:call.method]) {
+        [self setAnrThresholdMs:call result:result];
+    } else if([@"getAnrThresholdMs" isEqualToString:call.method]) {
+        [self getAnrThresholdMs:call result:result];
+    } else if([@"setAnrDetectionWithDebuggerEnabled" isEqualToString:call.method]) {
+        [self setAnrDetectionWithDebuggerEnabled:call result:result];
+    } else if([@"isAnrDetectionWithDebuggerEnabled" isEqualToString:call.method]) {
+        [self isAnrDetectionWithDebuggerEnabled:call result:result];
+    } else if([@"handleExternalCrash" isEqualToString:call.method]) {
+        [self handleExternalCrash:call result:result];
     } else if([@"setShowFloatingReportButton" isEqualToString:call.method]) {
         [self setShowFloatingReportButton:call result:result];
     } else if([@"isShowFloatingReportButton" isEqualToString:call.method]) {
@@ -231,6 +254,106 @@ static NSObject<FlutterPluginRegistrar> *pluginRegistrar = nil;
     NSNumber *isEnableBlackBoxObj = [NSNumber numberWithBool:isEnableBlackBox];
     
     result(isEnableBlackBoxObj);
+}
+
+- (void)setCrashReportingEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL crashReportingEnabled = [call.arguments[@"enabled"] boolValue];
+    SHKShake.configuration.isCrashReportingEnabled = crashReportingEnabled;
+
+    result(nil);
+}
+
+- (void)isCrashReportingEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL isCrashReportingEnabled = SHKShake.configuration.isCrashReportingEnabled;
+    NSNumber *isCrashReportingEnabledObj = [NSNumber numberWithBool:isCrashReportingEnabled];
+
+    result(isCrashReportingEnabledObj);
+}
+
+- (void)setAskForCrashDescription:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL askForCrashDescription = [call.arguments[@"enabled"] boolValue];
+    SHKShake.configuration.isAskForCrashDescriptionEnabled = askForCrashDescription;
+
+    result(nil);
+}
+
+- (void)isAskForCrashDescription:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL isAskForCrashDescription = SHKShake.configuration.isAskForCrashDescriptionEnabled;
+    NSNumber *isAskForCrashDescriptionObj = [NSNumber numberWithBool:isAskForCrashDescription];
+
+    result(isAskForCrashDescriptionObj);
+}
+
+- (void)setAnrDetectionEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL anrDetectionEnabled = [call.arguments[@"enabled"] boolValue];
+    SHKShake.configuration.isAnrDetectionEnabled = anrDetectionEnabled;
+
+    result(nil);
+}
+
+- (void)isAnrDetectionEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL isAnrDetectionEnabled = SHKShake.configuration.isAnrDetectionEnabled;
+    NSNumber *isAnrDetectionEnabledObj = [NSNumber numberWithBool:isAnrDetectionEnabled];
+
+    result(isAnrDetectionEnabledObj);
+}
+
+/// The Dart API takes milliseconds, like Android. The iOS SDK takes seconds.
+- (void)setAnrThresholdMs:(FlutterMethodCall*) call result:(FlutterResult)result {
+    id thresholdMs = call.arguments[@"thresholdMs"];
+    if ([thresholdMs isKindOfClass:[NSNumber class]]) {
+        SHKShake.configuration.anrThreshold = [thresholdMs doubleValue] / 1000.0;
+    }
+
+    result(nil);
+}
+
+- (void)getAnrThresholdMs:(FlutterMethodCall*) call result:(FlutterResult)result {
+    NSTimeInterval threshold = SHKShake.configuration.anrThreshold;
+    NSNumber *thresholdMs = [NSNumber numberWithLongLong:(long long)llround(threshold * 1000.0)];
+
+    result(thresholdMs);
+}
+
+- (void)setAnrDetectionWithDebuggerEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL enabled = [call.arguments[@"enabled"] boolValue];
+    SHKShake.configuration.isAnrDetectionWithDebuggerEnabled = enabled;
+
+    result(nil);
+}
+
+- (void)isAnrDetectionWithDebuggerEnabled:(FlutterMethodCall*) call result:(FlutterResult)result {
+    BOOL enabled = SHKShake.configuration.isAnrDetectionWithDebuggerEnabled;
+
+    result([NSNumber numberWithBool:enabled]);
+}
+
+- (void)handleExternalCrash:(FlutterMethodCall*) call result:(FlutterResult)result {
+    NSString *type = [self stringOrNil:call.arguments[@"type"]];
+
+    if (type == nil) {
+        result(nil);
+        return;
+    }
+
+    NSArray *frames = call.arguments[@"frames"];
+    NSArray *binaryImages = call.arguments[@"binaryImages"];
+
+    [SHKShake handleExternalCrashOfType:type
+                                message:[self stringOrNil:call.arguments[@"message"]]
+                                 frames:[frames isKindOfClass:NSArray.class] ? frames : @[]
+                          rawStackTrace:[self stringOrNil:call.arguments[@"rawStackTrace"]]
+                                  fatal:[call.arguments[@"fatal"] boolValue]
+                              clusterID:[self stringOrNil:call.arguments[@"clusterId"]]
+                   processWillTerminate:NO
+                           binaryImages:[binaryImages isKindOfClass:NSArray.class] ? binaryImages : @[]
+                             threadName:[self stringOrNil:call.arguments[@"threadName"]]];
+
+    result(nil);
+}
+
+- (nullable NSString *)stringOrNil:(id)value {
+    return [value isKindOfClass:NSString.class] ? value : nil;
 }
 
 - (void)setShowFloatingReportButton:(FlutterMethodCall*) call result:(FlutterResult)result {

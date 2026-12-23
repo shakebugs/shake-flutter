@@ -41,6 +41,7 @@ Future<void> startShake() async {
   String apiKey = Platform.isIOS ?
     'zqED60FOrcVXsDBPyXBIUjLetFRg0thRYDQDgMje1qzZvE56VyeiQPC' :
     'JAHVv8hcIvifbThYFCuUC167u7u22DhlKKRzlzmo0mJfiAlbU3rFOYo';
+  Shake.setAskForCrashDescription(true);
   await Shake.start(apiKey);
 
   Shake.registerUser("test_user");
