@@ -4,24 +4,28 @@ import Shake
 import FirebaseCore
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
 
         UNUserNotificationCenter.current().delegate = self
 
         UIApplication.shared.registerForRemoteNotifications()
-        
+
         FirebaseApp.configure()
 
-        GeneratedPluginRegistrant.register(with: self)
-        registerAnrTestChannel()
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    // With the UIScene life cycle, FlutterSceneDelegate creates the engine and plugins are registered here.
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        registerAnrTestChannel(engineBridge.pluginRegistry)
     }
 
     /// Test hook of the example app: blocks the main thread from native code, so the app hang
     /// detection of the iOS SDK can be tried with a freeze outside the Dart code.
-    private func registerAnrTestChannel() {
-        guard let registrar = self.registrar(forPlugin: "ShakeExampleAnr") else { return }
+    private func registerAnrTestChannel(_ registry: FlutterPluginRegistry) {
+        guard let registrar = registry.registrar(forPlugin: "ShakeExampleAnr") else { return }
         let channel = FlutterMethodChannel(name: "shake_example/anr", binaryMessenger: registrar.messenger())
         channel.setMethodCallHandler { call, result in
             guard call.method == "blockMainThread" else {
