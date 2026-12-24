@@ -17,9 +17,9 @@ Flutter plugin for [bug reporting](https://www.shakebugs.com).
 
 | Platform | Version |
 |:----------:|:---------:|
-| Flutter  |   1.12  |
+| Flutter  |   3.10  |
 | Android  |   7.0   |
-| iOS      |   12.0  |
+| iOS      |   15.0  |
 
 ## How to use
 
