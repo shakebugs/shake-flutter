@@ -6,7 +6,8 @@ let url: String = ProcessInfo.processInfo.environment["IOS_SHAKE_SPM_URL"]!
 let packageName: String = ProcessInfo.processInfo.environment["IOS_SHAKE_SPM_PACKAGE"]!
 
 let shakeDependency: Package.Dependency = url.contains("staging")
-    ? .package(url: url, exact: "18.2.0-rc.1675")
+    // The -rc.0 lower bound lets SwiftPM pick release candidates, so this resolves to the newest one.
+    ? .package(url: url, .upToNextMinor(from: "18.2.0-rc.0"))
     : .package(url: url, .upToNextMinor(from: "18.2.0"))
 
 let package = Package(
