@@ -8,3 +8,6 @@
 android/.idea
 
 build/
+
+# Shake iOS SDK downloaded by ios/shake_flutter.podspec during pod install
+ios/shake-ios-framework/

@@ -74,10 +74,8 @@ PODS:
     - Flutter
     - FlutterMacOS
   - PromisesObjC (2.4.1)
-  - Shake-Staging (18.2.0-rc.1675)
   - shake_flutter (0.0.1):
     - Flutter
-    - Shake-Staging (~> 18.2.0-rc)
   - url_launcher_ios (0.0.1):
     - Flutter
 
@@ -93,8 +91,6 @@ DEPENDENCIES:
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
 
 SPEC REPOS:
-  "git@github.com:shakebugs/Specs.git":
-    - Shake-Staging
   https://github.com/CocoaPods/Specs.git:
     - Firebase
     - FirebaseCore
@@ -134,7 +130,7 @@ SPEC CHECKSUMS:
   FirebaseCoreInternal: b321eafae5362113bc182956fafc9922cfc77b72
   FirebaseInstallations: 7b64ffd006032b2b019a59b803858df5112d9eaa
   FirebaseMessaging: 7d6cdbff969127c4151c824fe432f0e301210f15
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_local_notifications: 643a3eda1ce1c0599413ca31672536d423dee214
   fluttertoast: 2c67e14dce98bbdb200df9e1acf610d7a6264ea1
   GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
@@ -143,10 +139,9 @@ SPEC CHECKSUMS:
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
-  Shake-Staging: 0891e8d01c7c3747bde66c476cf98d567ca7bdec
-  shake_flutter: 82bff89ddbe4865d6b2335154045263f50cd8d6a
+  shake_flutter: 4b63bc7eb53d5f51bb4bb7fb22794f67523527bf
   url_launcher_ios: 694010445543906933d732453a59da0a173ae33d
 
-PODFILE CHECKSUM: 310ae4cfab5dedca1fc7b46e125777fdb37c87e9
+PODFILE CHECKSUM: 08199566d7ef01d3699d71fa2dd905bd164858a0
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.17.0
